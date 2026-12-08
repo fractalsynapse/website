@@ -1,11 +1,11 @@
 {
   "state": "locked",
-  "version": "0.16.0-draft",
-  "approvedRevision": "b18a8eb4aded3efd9b97c43a38737b7320426e69",
-  "approval": "The Teamseed maintainer approved this exact pinned ballot policy edition contract revision on December 6, 2026.",
+  "version": "0.1.0-draft",
+  "approvedRevision": "21616f6f42b947edee38bee7f461dd2c92b99770",
+  "approval": "The maintainer explicitly approved this exact Phase 4 Fractal Synapse website contract revision on December 8, 2026.",
   "files": {
-    "docs/sitemap.yaml": "d1a2b643ce93687ddd61d80ccd526b1dea40f43977a76f71da7e346a53472f45",
-    "docs/openapi.yaml": "08a08fd48e64314920ca2e99f99e574023a8cf8a15ddd00476da0bfeb17431bc",
-    "docs/mcp.yaml": "ec62e9212e49d87bdd28d860d6e18e00b08ec9e11a14a46a980c414b1efa367d"
+    "docs/sitemap.yaml": "361d8ca3e0f30ab3495234e3534d5c906e1f3f640f2ce8c5a8bedec6b8ff0787",
+    "docs/openapi.yaml": "177ac2f7595006a5f3f5fb81d22498a0fe8c8384caa222c4f6bb01cdb74a7b77",
+    "docs/mcp.yaml": "74ad60a5226ff0a5abaecb37d60beb58375459657ddbc301d584f51610b15180"
   }
 }
