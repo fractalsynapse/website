@@ -1,0 +1,52 @@
+diff --git a/docs/sitemap.yaml b/docs/sitemap.yaml
+--- a/docs/sitemap.yaml
++++ b/docs/sitemap.yaml
+@@ -14,7 +14,7 @@
+   mcp: mcp.yaml
+   design: design.md
+   workflows: workflows.md
+-  teamseedOpenApi: https://github.com/fractalsynapse/teamseed/blob/c30e6c759860bc5a48fae444aeb08d3510f62d31/docs/openapi.yaml
++  teamseedOpenApi: https://github.com/fractalsynapse/teamseed/blob/41df3ba38bfd995b1bf66d6c088cda54e7c5fc32/docs/openapi.yaml
+ address:
+   origin: The configured Fractal Synapse website origin owns public pages, exact citations, and section anchors.
+   placeholders: Each placeholder is one complete encoded path segment. Retain the recorded slug and exact edition ID.
+@@ -33,6 +33,11 @@
+     - getPublicRecord
+     - previewPublicKnowledgeExport
+   downloadOperation: downloadPublicKnowledgeExport
++  ownership: The website renders published records. Teamseed governs publication, withdrawal, and member access.
++  optionalReads: >-
++    When Teamseed is temporarily unavailable, Home keeps the corporate objective summaries and Cooperative uses
++    the general library introduction. Purpose keeps the corporate objective summaries. Require a successful read
++    before offering a link to an individual published objective.
+   membershipContinuation: Use Teamseed's /sign-in?continue= with the fixed /work/account/membership path for Check membership. Preserve provider=platfolio on the existing Platfolio sign-in link. Teamseed validates and resumes its own paths.
+   transport: >-
+     Read only from the configured server-side Teamseed origin. Send the allowlisted query or path inputs without
+@@ -201,7 +206,6 @@
+     parent: home
+     role: visitor
+     access: public
+     operations:
+-      - getPublicSite
+       - submitPublicInquiry
+     roleNotes: Carry the selected topic into the website contact form. Check membership opens the exact
+diff --git a/docs/openapi.yaml b/docs/openapi.yaml
+--- a/docs/openapi.yaml
++++ b/docs/openapi.yaml
+@@ -3,11 +3,14 @@
+ info:
+   title: Fractal Synapse website API
+   version: 0.2.0-draft
+-  description: Public corporate content, inquiry intake, prospectus, and streamed public governance download.
++  description: >-
++    The website serves corporate content, inquiry intake, the prospectus, and the streamed public governance
++    download. Published record discovery, edition reads, and export preview use Teamseed's anonymous API
++    through server-side page loaders. Member sessions and governance operations belong to Teamseed.
+ jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+ x-governance-ref: sitemap.yaml#/governance
+ x-browser-handoffs: sitemap.yaml#/browserHandoffs
+-x-teamseed-openapi: https://github.com/fractalsynapse/teamseed/blob/c30e6c759860bc5a48fae444aeb08d3510f62d31/docs/openapi.yaml
++x-teamseed-openapi: https://github.com/fractalsynapse/teamseed/blob/41df3ba38bfd995b1bf66d6c088cda54e7c5fc32/docs/openapi.yaml
+ servers:
+   - url: /api/v1
+     description: Same-origin website API

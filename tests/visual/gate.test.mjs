@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import sharp from 'sharp';
 import { compareImages } from './images.mjs';
-import { fixtureParent, pagesFor } from './plan.mjs';
+import { readCatalog } from './catalog.mjs';
+import { loadContracts } from '../../packages/contracts/src/approved.ts';
 import { evaluatePage } from './report.mjs';
 
 const mockup = 'docs/mockups/example.png';
@@ -26,14 +27,12 @@ test('every indexed state, interaction, reference revision and fresh comparison 
   assert.equal(evaluatePage(page, [], false, [], false).results[0].status, 'not run');
 });
 
-test('a focused run includes the required page fixtures in catalog order', () => {
-  const catalog = ['home', 'invitations', 'invitation', 'membership-request', 'account'].map((id) => ({ id }));
-  assert.deepEqual(pagesFor(catalog, ['membership-request']).map(({ id }) => id), ['invitations', 'invitation', 'membership-request']);
-  assert.throws(() => pagesFor(catalog, ['missing']), /Unknown page/);
-  assert.equal(fixtureParent('membership-request'), 'invitation');
-  assert.equal(fixtureParent('account'), undefined);
-  assert.equal(fixtureParent('decisions'), 'ballots');
-  assert.equal(fixtureParent('vote-receipt'), 'ballot');
+test('the website design index covers the public routes and fallback', async () => {
+  const pages = await readCatalog();
+  assert.deepEqual(new Set(pages.map(({ id }) => id)), new Set([...Object.keys(loadContracts().routes), 'public-fallback']));
+  for (const { id, screens } of pages) {
+    if (id !== 'investor-prospectus') assert.ok(screens.length > 0, `Missing approved states for ${id}`);
+  }
 });
 
 test('an approved exception requires its exact reference and successful associated checks', () => {

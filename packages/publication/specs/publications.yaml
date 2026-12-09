@@ -1,6 +1,6 @@
 title: Fractal Synapse website public content and Teamseed reads
 source: ../../../docs/openapi.yaml
-upstream: https://github.com/fractalsynapse/teamseed/blob/c30e6c759860bc5a48fae444aeb08d3510f62d31/docs/openapi.yaml
+upstream: https://github.com/fractalsynapse/teamseed/blob/41df3ba38bfd995b1bf66d6c088cda54e7c5fc32/docs/openapi.yaml
 interfaces:
   publicSite:
     result: Corporate name, offering descriptions, and participation paths.

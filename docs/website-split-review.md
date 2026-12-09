@@ -38,7 +38,7 @@ All 86 unique PNGs indexed for the website surfaces and the prospectus PDF match
 | [Prospectus PDF](design-index.md#investor-prospectus) | PDF | Anonymous visitor downloads the exact approved bytes and filename directly or from the investor page. |
 | [404](design-index.md#public-fallback) | 1 / 1 | Anonymous visitor. Unknown and withdrawn URLs both return status 404 and render the shared reference. |
 
-The ready-to-port browser cases and fixture order are in the [released visual plan](../tests/visual/plan.mjs). Run corporate and public states from the website and apply the governance fixture transitions on Teamseed. Keep the public download, contact receipt, mail delivery, and portal checks live. One disposable Compose project can include both builds with separate data and credentials. [Compose include](https://docs.docker.com/reference/compose-file/include/)
+The ready-to-port browser cases and fixture order are in the [released visual plan](https://github.com/fractalsynapse/teamseed/blob/c30e6c759860bc5a48fae444aeb08d3510f62d31/tests/visual/plan.mjs). Run corporate and public states from the website and apply the governance fixture transitions on Teamseed. Keep the public download, contact receipt, mail delivery, and portal checks live. One disposable Compose project can include both builds with separate data and credentials. [Compose include](https://docs.docker.com/reference/compose-file/include/)
 
 ### Approved recovery references
 
