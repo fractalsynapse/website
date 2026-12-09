@@ -1,4 +1,4 @@
-title: Teamseed local gateway composition
+title: Fractal Synapse website gateway composition
 service: teamseedMounts
 interface:
   register:
