@@ -14,7 +14,7 @@ references:
   mcp: mcp.yaml
   design: design.md
   workflows: workflows.md
-  teamseedOpenApi: https://github.com/fractalsynapse/teamseed/blob/c30e6c759860bc5a48fae444aeb08d3510f62d31/docs/openapi.yaml
+  teamseedOpenApi: https://github.com/fractalsynapse/teamseed/blob/41df3ba38bfd995b1bf66d6c088cda54e7c5fc32/docs/openapi.yaml
 address:
   origin: The configured Fractal Synapse website origin owns public pages, exact citations, and section anchors.
   placeholders: Each placeholder is one complete encoded path segment. Retain the recorded slug and exact edition ID.
@@ -33,6 +33,11 @@ teamseed:
     - getPublicRecord
     - previewPublicKnowledgeExport
   downloadOperation: downloadPublicKnowledgeExport
+  ownership: The website renders published records. Teamseed governs publication, withdrawal, and member access.
+  optionalReads: >-
+    When Teamseed is temporarily unavailable, Home keeps the corporate objective summaries and Cooperative uses
+    the general library introduction. Purpose keeps the corporate objective summaries. Require a successful read
+    before offering a link to an individual published objective.
   membershipContinuation: Use Teamseed's /sign-in?continue= with the fixed /work/account/membership path for Check membership. Preserve provider=platfolio on the existing Platfolio sign-in link. Teamseed validates and resumes its own paths.
   transport: >-
     Read only from the configured server-side Teamseed origin. Send the allowlisted query or path inputs without
@@ -202,7 +207,6 @@ routes:
     role: visitor
     access: public
     operations:
-      - getPublicSite
       - submitPublicInquiry
     roleNotes: Carry the selected topic into the website contact form. Check membership opens the exact
       Teamseed membership continuation. Preserve /get-involved?topic=account_access#contact for recovery.

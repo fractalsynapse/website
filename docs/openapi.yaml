@@ -3,11 +3,14 @@ openapi: 3.1.1
 info:
   title: Fractal Synapse website API
   version: 0.2.0-draft
-  description: Public corporate content, inquiry intake, prospectus, and streamed public governance download.
+  description: >-
+    The website serves corporate content, inquiry intake, the prospectus, and the streamed public governance
+    download. Published record discovery, edition reads, and export preview use Teamseed's anonymous API
+    through server-side page loaders. Member sessions and governance operations belong to Teamseed.
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 x-governance-ref: sitemap.yaml#/governance
 x-browser-handoffs: sitemap.yaml#/browserHandoffs
-x-teamseed-openapi: https://github.com/fractalsynapse/teamseed/blob/c30e6c759860bc5a48fae444aeb08d3510f62d31/docs/openapi.yaml
+x-teamseed-openapi: https://github.com/fractalsynapse/teamseed/blob/41df3ba38bfd995b1bf66d6c088cda54e7c5fc32/docs/openapi.yaml
 servers:
   - url: /api/v1
     description: Same-origin website API
