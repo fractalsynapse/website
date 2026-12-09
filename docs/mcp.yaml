@@ -1,6 +1,6 @@
 # Fractal Synapse corporate website protocol boundary.
 contract: fractal-synapse.website-mcp
-version: 0.1.0-draft
+version: 0.2.0-draft
 governanceRef: sitemap.yaml#/governance
 transport:
   product:
@@ -10,5 +10,6 @@ bindings:
   source: openapi.yaml
   browserOnly: [submitPublicInquiry]
   upstream: Hand governance agents to the cooperative's Teamseed instance under its own contract and authorization.
+  browserHandoffs: Browser redirects are defined in the sitemap. MCP clients use the configured Teamseed MCP endpoint directly.
 tools: {}
 resources: {}

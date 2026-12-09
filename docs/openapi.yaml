@@ -2,10 +2,11 @@
 openapi: 3.1.1
 info:
   title: Fractal Synapse website API
-  version: 0.1.0-draft
+  version: 0.2.0-draft
   description: Public corporate content, inquiry intake, prospectus, and streamed public governance download.
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 x-governance-ref: sitemap.yaml#/governance
+x-browser-handoffs: sitemap.yaml#/browserHandoffs
 x-teamseed-openapi: https://github.com/fractalsynapse/teamseed/blob/c30e6c759860bc5a48fae444aeb08d3510f62d31/docs/openapi.yaml
 servers:
   - url: /api/v1
