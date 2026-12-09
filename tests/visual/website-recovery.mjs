@@ -24,6 +24,9 @@ function recovery(slug, prefix, state, path, title, action) {
   assert.equal(Object.keys(mockup).length, 2, state);
   return {
     state, path: new URL(path, website).href, status: 503, mockup, viewportCapture: true,
+    async prepareImage(page) {
+      await page.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+    },
     async check(page) {
       await expect(page.getByRole('heading', { name: title })).toBeVisible();
       await expect(page.getByRole('link', { name: action, exact: true })).toHaveAttribute('href', path);
@@ -44,7 +47,7 @@ const cases = [
 await stack('stop', 'app');
 try {
   await verify({ slug: 'website-recovery', variant: 'upstream-failure', cases,
-    desktop: [1440, 900], mobileHeight: 820, desktopContext: true });
+    desktop: [1440, 900], mobileHeight: 820, desktopContext: true, partialRaster: false });
   const results = artifacts('captures/website-recovery/upstream-failure/results.json');
   const rows = JSON.parse(await readFile(results, 'utf8'));
   for (const { state, viewport, comparison } of rows) console.log(state, viewport.width, comparison.changed);

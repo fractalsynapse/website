@@ -33,9 +33,17 @@ TEAMSEED_PUBLIC_READER_ORIGIN=http://127.0.0.1:4322 \
   docker compose -p fractal-synapse -f compose.yaml -f compose.fractal-synapse.yaml up --build --wait
 ```
 
-Open the [website](http://127.0.0.1:4322) and the [Teamseed portal](http://127.0.0.1:4321). Set `WEBSITE_TEAMSEED_CHECKOUT` if Teamseed is elsewhere. When changing the website’s address, set `WEBSITE_ORIGIN` and `TEAMSEED_PUBLIC_READER_ORIGIN` to the same new origin. A fresh Teamseed database opens founding setup, with the local Platfolio broker configuration available for Fractal Synapse. For an existing Fractal Synapse installation, follow the [data transfer and rollback procedure](docs/inquiry-cutover.md) and use its existing Compose project name to retain the original Teamseed volumes.
+Open the [website](http://127.0.0.1:4322) and the [Teamseed portal](http://127.0.0.1:4321). Set `WEBSITE_TEAMSEED_CHECKOUT` if Teamseed is elsewhere. When changing the website’s address, set `WEBSITE_ORIGIN` and `TEAMSEED_PUBLIC_READER_ORIGIN` to the same new origin. A fresh Teamseed database opens founding setup. The website deployment owns the local Platfolio broker configuration. For an existing Fractal Synapse installation, follow the [data transfer and rollback procedure](docs/inquiry-cutover.md) and use its existing Compose project name to retain the original Teamseed volumes.
 
-For a retained Fractal Synapse installation, set `TEAMSEED_FRACTAL_SYNAPSE_COMPATIBILITY=1` to preserve the existing sign-in and workspace presentation. Select **Use your website** in Teamseed’s Organization settings to activate the corporate citation address. Keep fixture seeding off when using retained data. [Portal origin migration](../../teamseed/docs/split-phase-6-review.md#local-deployment-and-portal-origin)
+The [Fractal Synapse deployment](deployment/fractal-synapse/) owns the override, branding seed, public edition fixtures, and local broker realms. The generic Teamseed checkout owns authentication and governance. To seed a disposable Fractal Synapse demo, add these entries to the website’s local `.env` before running the combined stack.
+
+```dotenv
+TEAMSEED_DEMO_WORKSPACE_ID=ws_fractal_synapse
+TEAMSEED_DEMO_ACCOUNTS_CONTAINER_FILE=/app/deployment/fractal-synapse/fixtures/demo-accounts.json
+FRACTAL_SYNAPSE_PRIMARY_REALM=../fractalsynapse-website/deployment/fractal-synapse/keycloak/teamseed-realm.json
+```
+
+For a retained installation, preserve the original realm and database, omit the demo account settings, and rehearse the upgrade on a backup. Select **Use your website** in Organization settings to activate the corporate citation address. Use **Branding** to replace the seeded images and **Sign-in options** to update the heading, choices, and guidance. [Portal origin migration](../../teamseed/docs/split-phase-6-review.md#local-deployment-and-portal-origin)
 
 The local release pairs this website with Teamseed build `9ee94148e4cbce32d4ca12063a0b987821a4f7b3`. The website builds with a checked-in route table from its approved Teamseed sitemap. When updating Teamseed, record the new build and regenerate the table with `node scripts/pin-teamseed-routes.mjs` followed by the exact Teamseed contract commit. The generator verifies coverage of the previously released member bookmarks. [Route pin](packages/contracts/src/teamseed-route-pin.json) · [Bookmark behavior](docs/legacy-member-links.md)
 
