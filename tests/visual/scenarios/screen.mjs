@@ -65,7 +65,7 @@ export async function verifyCopiedCitation(page, region, expected, {
 }
 
 export async function verify({ slug, variant = process.argv[3] ?? 'default', cases, desktop = [1440, 868],
-  mobileHeight = 844, ignoreHTTPSErrors = false, desktopChromium = false, partialRaster = true }) {
+  mobileHeight = 844, ignoreHTTPSErrors = false, desktopChromium = false, desktopContext = desktopChromium, partialRaster = true }) {
   const { origin: baseURL } = visualEnvironment();
   const output = artifacts(`captures/${slug}/${variant}/`);
   await mkdir(output, { recursive: true });
@@ -78,7 +78,7 @@ export async function verify({ slug, variant = process.argv[3] ?? 'default', cas
     // The fixture assertions may depend on the wide case running first.
     for (const profile of ['desktop', 'mobile']) {
       const nominal = profile === 'desktop' ? desktop[0] : 390;
-      const { defaultBrowserType, ...device } = devices[profile === 'desktop' || desktopChromium ? 'Desktop Chrome' : 'Pixel 7'];
+      const { defaultBrowserType, ...device } = devices[profile === 'desktop' || desktopContext ? 'Desktop Chrome' : 'Pixel 7'];
       const pages = new Map();
       try {
         for (const item of cases) {

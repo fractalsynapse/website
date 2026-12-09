@@ -1,40 +1,42 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compileSchema, loadContracts } from '../src/approved.ts';
-import { operationMethod } from '../src/method.ts';
+import { loadContracts, mcpPath } from '../src/approved.ts';
+import { legacyTeamseedRedirect } from '../src/legacy-teamseed-paths.ts';
+import pin from '../src/teamseed-route-pin.json' with { type: 'json' };
 
-test('every route uses a declared operation and MCP binds only eligible operations', () => {
-  const { operations, routes, tools, resources } = loadContracts();
-  assert.equal(Object.keys(routes).length, 53);
-  assert.equal(operations.size, 115);
-  assert.equal(Object.keys(tools).length, 27);
-  assert.equal(Object.keys(resources).length, 5);
+const office = 'http://127.0.0.1:4321';
+const website = 'http://127.0.0.1:4322';
+const redirect = (url: string, method = 'GET') => legacyTeamseedRedirect({ method, url }, website, office);
+
+test('the website declares four local HTTP operations and browser-only member handoffs', () => {
+  const { routes, operations, tools, resources } = loadContracts();
+  assert.equal(Object.keys(routes).length, 11);
+  assert.equal(operations.size, 4);
+  assert.deepEqual(tools, {});
+  assert.deepEqual(resources, {});
+  assert.equal(mcpPath, null);
+  assert.match(pin.revision, /^[a-f0-9]{40}$/);
 });
 
-test('standalone MCP schemas validate data without loading another document', () => {
-  const { tools, resources, bundle } = loadContracts();
-  for (const tool of Object.values(tools)) {
-    compileSchema(bundle(tool.inputSchema));
-    compileSchema(bundle(tool.outputSchema));
+test('legacy aliases preserve the saved path and restrict entry-route inputs', () => {
+  for (const route of pin.paths) {
+    const path = route.replaceAll(/\{[^}]+\}/g, 'Record_Or-Version_4') + '?tab=arguments&value=a%2Fb';
+    for (const method of ['GET', 'HEAD']) assert.deepEqual(redirect(path, method), {
+      status: 307,
+      headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer', Location: office + path },
+    });
   }
-  for (const resource of Object.values(resources)) compileSchema(bundle(resource.schema));
-
-  const exactEdition = compileSchema(bundle(tools.teamseed_get_document_version.inputSchema));
-  assert.equal(exactEdition({ documentId: 'doc_supplier_onboarding', versionId: 'ver_supplier_onboarding_3' }), true);
-  assert.equal(exactEdition({ documentId: 'doc_supplier_onboarding' }), false);
-  assert.equal(exactEdition({ documentId: 'doc_supplier_onboarding', versionId: 'ver_supplier_onboarding_3', forged: true }), false);
+  assert.equal(redirect('/sign-in?continue=%2Fwork%2Faccount&extra=1')?.headers.Location,
+    office + '/sign-in?continue=%2Fwork%2Faccount');
+  assert.equal(redirect('/sign-in/recovery?linked=1&provider=platfolio')?.headers.Location,
+    office + '/sign-in/recovery?linked=1');
 });
 
-test('the HTTP adapter applies constant response headers declared inline and by reference', () => {
-  const contracts = loadContracts();
-  assert.equal(operationMethod(contracts, 'submitPublicInquiry').responseHeaders['Cache-Control'], 'private, no-store');
-  assert.equal(operationMethod(contracts, 'downloadKnowledgeExport').responseHeaders['Cache-Control'], 'no-store');
-  const publicPreview = operationMethod(contracts, 'previewPublicKnowledgeExport');
-  assert.equal(publicPreview.responseHeaders['Cache-Control'], 'no-store');
-  assert.equal(publicPreview.responseHeaders['Content-Disposition'], undefined);
-  const publicExport = operationMethod(contracts, 'downloadPublicKnowledgeExport');
-  assert.equal(publicExport.responseHeaders['Cache-Control'], 'no-store');
-  assert.equal(publicExport.responseHeaders['Content-Disposition'], 'attachment; filename="teamseed-public-knowledge.md"');
-  assert.equal(operationMethod(contracts, 'downloadInvestorProspectus').responseHeaders['Content-Disposition'], undefined);
-  assert.equal(operationMethod(contracts, 'listIdentityConnectionOptions').responseHeaders['Cache-Control'], 'private, no-store');
+test('only registered routes, typed IDs, and browser read methods receive redirects', () => {
+  for (const path of ['/work/nonexistent', '//work/knowledge', '/auth/oidc/callback', '/mcp',
+    '/work/knowledge/a%2Fb', '/work/knowledge/!wrong', '/work/knowledge/' + 'a'.repeat(129), '/work#part']) {
+    assert.equal(redirect(path), undefined, path);
+  }
+  assert.equal(redirect('/work/account', 'POST'), undefined);
+  assert.equal(legacyTeamseedRedirect({ method: 'GET', url: '/work' }, website, website), undefined);
 });

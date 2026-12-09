@@ -1,11 +1,8 @@
 import type { PublicBooks } from '../../../packages/publication/src/public-records.ts';
 import { objectives, publicSite } from '../../../packages/publication/src/corporate.ts';
-import { fetchOperation } from './api-client.ts';
+import { readTeamseedPublic } from './public-reader.ts';
 
-export async function loadPublicSite(request: Request): Promise<ReturnType<typeof publicSite>> {
-  const response = await fetchOperation(request, 'getPublicSite');
-  return response.ok ? response.json() : publicSite();
-}
+export const loadPublicSite = publicSite;
 
 export async function publicBenefitObjectives(request: Request) {
   const publications = new Map((await publicFilterChoices(request, 'objective')).map((book) => [book.slug, book]));
@@ -19,9 +16,8 @@ export async function publicFilterChoices(request: Request, type: 'goal' | 'obje
   const query = new URLSearchParams({ type, limit: '100' });
   const choices: PublicBooks['items'] = [];
   for (;;) {
-    const response = await fetchOperation(request, 'listPublicRecords', {}, query);
-    if (!response.ok) return choices;
-    const page: PublicBooks = await response.json();
+    const page = await readTeamseedPublic<PublicBooks>(request, 'listPublicRecords', query);
+    if (!page) return choices;
     choices.push(...page.items);
     if (!page.nextCursor) return choices;
     query.set('cursor', page.nextCursor);

@@ -126,6 +126,14 @@ In **Knowledge**, an authorized participant opens the official working document 
 
 When the signed-in library grows, show a short preview of each shelf and link to its full results. A shelf with many books uses a paged card grid. In Strategies, filter by goal to find the books that support it. Keep parent links inside the cards and restore the shelf, page, and filters after reading a book. [Knowledge at scale](mockups/README.md#round-12--workspace)
 
+### Website recovery after the split
+
+Keep the corporate masthead, navigation, and footer on a failed required governance read. Use the public editorial heading, supporting sentence, and one primary retry. Retrying the library preserves its search. Retrying the reader opens the same current or exact address, including the section anchor. For an export preview, show the chosen shelves and keep **Change shelves** available beside **Try preview again**. A confirmed hidden or withdrawn edition uses the approved public 404. A temporary service failure uses the approved recovery view and responds with 503. [Extraction review and references](website-split-review.md#approved-recovery-references)
+
+### Proposed handoff for old member bookmarks
+
+Send recognized old browser addresses directly to Teamseed. Use its approved sign-in, recovery, and member layouts when the visitor arrives. Use the website’s existing 404 for an unknown legacy address. [Route contract and role fixtures](legacy-member-links.md)
+
 ## Accounts, teams, and profiles
 
 | Surface | Design and authority |

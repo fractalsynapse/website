@@ -1,22 +1,24 @@
 ---
 import { PrimaryNavigation } from './PrimaryNavigation';
-import { publicPageLinks, sitePath } from '../../../contracts/src/site.ts';
+import { publicPageLinks } from '../../../contracts/src/site.ts';
+import { memberPortalLink } from '../../../runtime/src/website-config.ts';
 import CorporateWordmark from './CorporateWordmark.astro';
 import PageFrame from '../PageFrame.astro';
 import './editorial.css';
 
-interface Props { title: string; section?: string; mainClass?: string; editorial?: boolean }
-const { title, section, mainClass, editorial = false } = Astro.props;
+interface Props { title: string; section?: string; mainClass?: string; editorial?: boolean; recovery?: boolean }
+const { title, section, mainClass, editorial = false, recovery = false } = Astro.props;
 const currentPath = Astro.url.pathname;
+const chrome = { 'editorial-shell': editorial, 'recovery-shell': recovery };
 ---
 <PageFrame title={title}>
-    <header class:list={['public-header frame', { 'editorial-shell': editorial }]}>
+    <header class:list={['public-header frame', chrome]}>
       <CorporateWordmark {editorial} />
       <PrimaryNavigation items={publicPageLinks} currentPath={currentPath} {section} label="Primary" client:load />
-      <a href={sitePath('sign-in')} class="sign-in">Sign in</a>
+      <a href={memberPortalLink()} class={recovery ? 'secondary-action editorial-button' : 'sign-in'}>Sign in</a>
     </header>
-    <main id="main" class:list={['frame', mainClass, { 'editorial-shell': editorial }]}><slot /></main>
-    <footer class:list={['public-footer frame', { 'editorial-shell': editorial }]}>
+    <main id="main" class:list={['frame', mainClass, chrome]}><slot /></main>
+    <footer class:list={['public-footer frame', chrome]}>
       <CorporateWordmark compact {editorial} />
       <PrimaryNavigation items={publicPageLinks} currentPath={currentPath} label="Footer" />
     </footer>
@@ -74,5 +76,17 @@ const currentPath = Astro.url.pathname;
   }
   @media (max-width: 379px) {
     .public-header.editorial-shell .public-navigation, .public-footer.editorial-shell .public-navigation { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 20px; }
+  }
+
+  .editorial-shell.recovery-shell { font: inherit; }
+  .public-header.recovery-shell .public-navigation { justify-content: start; gap: 28px; }
+  .public-header.recovery-shell .public-navigation a { display: inline; min-height: 0; }
+  .public-header.recovery-shell .public-navigation a[aria-current] { text-decoration-thickness: auto; }
+  .public-footer.recovery-shell { gap: 16px; margin-block-end: 0; }
+  .public-footer.recovery-shell .public-navigation a { text-underline-offset: .2em; }
+  @media (max-width: 680px) {
+    .public-header.editorial-shell.recovery-shell { padding-block: 10px; }
+    .public-header.recovery-shell .public-navigation { gap: 10px; min-height: 44px; }
+    .public-footer.recovery-shell { display: grid; gap: 12px; }
   }
 </style>

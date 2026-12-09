@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 import type { Pool, PoolClient } from 'pg';
 import { inTransaction } from './postgres.ts';
 
-const defaultDirectory = fileURLToPath(new URL('../../../config/postgres/migrations/', import.meta.url));
+const defaultDirectory = fileURLToPath(new URL('../../../config/postgres/website/', import.meta.url));
 
-export async function prepareDatabase(pool: Pool, manifest: { workspace: string }, directory = defaultDirectory, seed?: (transaction: PoolClient) => Promise<void>) {
+export async function prepareDatabase(pool: Pool, directory = defaultDirectory) {
   const files = (await readdir(directory)).filter((file) => /^\d{3}_[a-z_]+\.sql$/.test(file)).sort();
   if (!files.length || new Set(files.map((file) => file.slice(0, 3))).size !== files.length) {
     throw new Error('Migrations must have unique, ordered numbers.');
@@ -31,11 +31,5 @@ export async function prepareDatabase(pool: Pool, manifest: { workspace: string 
       await client.query('INSERT INTO schema_migrations (name, checksum) VALUES ($1, $2)', [migration.name, migration.checksum]);
     }
 
-    await client.query(`
-      INSERT INTO local_fixture_manifests (workspace_id, manifest) VALUES ($1, $2)
-      ON CONFLICT (workspace_id) DO UPDATE SET manifest = EXCLUDED.manifest
-      WHERE local_fixture_manifests.manifest IS DISTINCT FROM EXCLUDED.manifest
-    `, [manifest.workspace, manifest]);
-    await seed?.(client);
   });
 }

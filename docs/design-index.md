@@ -1,4 +1,4 @@
-# Teamseed design index
+# Fractal Synapse website design index
 
 Design reference for architecture, implementation, and acceptance testing. The [contract lock](contract-lock.json) identifies the approved contract revision. The coverage below follows the contract files in this checkout, including any candidate changes under review.
 
@@ -8,9 +8,15 @@ Design reference for architecture, implementation, and acceptance testing. The [
 
 The workflow map links to page entries. Each contracted page entry identifies its sitemap route, HTTP operations, MCP bindings, and tracked mockups. HTTP addresses include the `/api/v1` prefix. An arrow in the MCP column points to the tool or resource’s declared `uiRoute` when that differs from the current page. **Browser only** comes from the MCP catalog. A dash indicates an absent binding or image for that column. Concrete IDs and slugs in mockup paths are fixtures. Proposed, native, and external surfaces have their own labels.
 
-Coverage includes 36 named workflows, 53 contracted routes, 115 HTTP operations, 27 MCP tools, [five MCP resource templates](#mcp-resource-templates), and 577 visual references. See [Shared design assets](#shared-design-assets) for wordmarks and investor material.
+The website contract covers 11 public routes and four HTTP operations. Legacy bookmark redirects form a browser handoff to the Teamseed portal. See the [website route catalog](sitemap.yaml), the [approved website references](website-split-review.md#visual-handoff), and the [Teamseed catalog](../../teamseed/docs/design-index.md#page-catalog) for active member pages. Inherited member references below preserve migration history.
 
 [HTTP authorization and compatibility](openapi.yaml#L25) · [MCP authority and human handoffs](mcp.yaml#L38) · [Route continuations](sitemap.yaml#L50)
+
+## Website extraction review
+
+The [website split review](website-split-review.md) assigns the corporate routes, Teamseed API reads, visual references, and membership handoffs for the separate website. The [approved recovery references](website-split-review.md#approved-recovery-references) map the library, public editions, and export preview to their upstream failure fixtures and retry controls. Live recovery acceptance follows Phase 4 contract lock approval and implementation.
+
+The separate [cutover proposal for old member bookmarks](legacy-member-links.md) maps the temporary aliases to their Teamseed destinations and the existing public 404 reference.
 
 ## Workflow map
 
@@ -120,7 +126,7 @@ The service guide supplies [shared journey rules](workflows.md#shared-rules-for-
 
 **Fractal Synapse** · `/` · `visitor` / `public` · [Sitemap](sitemap.yaml#L76)
 
-Signed-out visitors see the corporate front door. The objective cards use published records to resolve reader links. An active session continues to [Work Home](#workspace). The [Sign in](#sign-in) and [Work Home](#workspace) bindings include session resolution.
+The corporate home is visible to all visitors. Sign in opens Teamseed, which continues an existing session to Work Home. The objective cards link to published records.
 
 The desktop and mobile references include Goals between Bylaws and Strategies. The gate checks the full page and the governance panel at both widths.
 
@@ -128,7 +134,6 @@ The desktop and mobile references include Goals between Bylaws and Strategies. T
 | --- | --- |
 | [`GET /api/v1/public/site`](openapi.yaml#L194) · `getPublicSite` | — |
 | [`GET /api/v1/public/records`](openapi.yaml#L276) · `listPublicRecords` | — |
-| [`GET /api/v1/me`](openapi.yaml#L383) · `getSession` | Browser only |
 
 **Mockups**
 
@@ -223,6 +228,8 @@ The library cards show published book titles and edition numbers, including **In
 | Filtered strategies | [Desktop](mockups/record/filtered-strategies.png) | [Mobile](mockups/record/filtered-strategies-mobile.png) |
 | Public export after withdrawal | [Desktop](mockups/record/public-export-after-withdrawal.png) | [Mobile](mockups/record/public-export-after-withdrawal-mobile.png) |
 | Public export before v4 | [Desktop](mockups/record/public-export-before-v4.png) | [Mobile](mockups/record/public-export-before-v4-mobile.png) |
+| Temporary library failure · filtered strategies | [Desktop](mockups/record/library-unavailable.png) | [Mobile](mockups/record/library-unavailable-mobile.png) |
+| Temporary preview failure · Goals and Strategies selected | [Desktop](mockups/record/export-unavailable.png) | [Mobile](mockups/record/export-unavailable-mobile.png) |
 
 #### public-edition
 
@@ -288,6 +295,7 @@ Fixture `/record/supplier-onboarding`
 | --- | --- | --- |
 | Before v4 publication | [Desktop](mockups/record/supplier-onboarding/before-v4-publication.png) | [Mobile](mockups/record/supplier-onboarding/before-v4-publication-mobile.png) |
 | Current edition v4 | [Desktop](mockups/record/supplier-onboarding/current-edition-v4.png) | [Mobile](mockups/record/supplier-onboarding/current-edition-v4-mobile.png) |
+| Temporary failure · current address with section anchor | [Desktop](mockups/record/supplier-onboarding/edition-unavailable.png) | [Mobile](mockups/record/supplier-onboarding/edition-unavailable-mobile.png) |
 
 Fixture `/record/supplier-onboarding-v4-decision`
 
@@ -329,6 +337,7 @@ Fixture `/record/supplier-onboarding/versions/ver_supplier_onboarding_4`
 | --- | --- | --- |
 | Default | [Desktop](mockups/record/supplier-onboarding/versions/ver_supplier_onboarding_4/index.png) | [Mobile](mockups/record/supplier-onboarding/versions/ver_supplier_onboarding_4/mobile.png) |
 | Withdrawn link | [Desktop](mockups/404/index.png) | [Mobile](mockups/404/mobile.png) |
+| Temporary failure · exact address with section anchor | [Desktop](mockups/record/supplier-onboarding/edition-unavailable.png) | [Mobile](mockups/record/supplier-onboarding/edition-unavailable-mobile.png) |
 
 #### get-involved
 

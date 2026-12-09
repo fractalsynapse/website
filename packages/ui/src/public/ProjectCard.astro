@@ -1,6 +1,7 @@
 ---
 import { projects } from '../../../publication/src/corporate.ts';
 import { sitePath } from '../../../contracts/src/site.ts';
+import { memberPortalLink } from '../../../runtime/src/website-config.ts';
 import platfolioWordmark from '../../../../docs/mockups/assets/platfolio-wordmark.png';
 
 interface Props { id: keyof typeof projects; featured?: boolean; summary?: string }
@@ -22,7 +23,7 @@ const featuredPlatfolio = id === 'platfolio' && featured;
     <a class="editorial-action" href={project.source}>GitHub <span aria-hidden="true">↗</span></a>
   </div>
   <footer class="project-identity">{id === 'platfolio'
-    ? <>Customers and suppliers can <a href={`${sitePath('sign-in')}?provider=platfolio`}>sign in with Platfolio</a>.</>
+    ? <>Customers and suppliers can <a href={memberPortalLink('platfolio')}>sign in with Platfolio</a>.</>
     : <><a href={sitePath('public-record')}>Read the governance documents</a> Fractal Synapse publishes through its portal.</>}</footer>
 </article>
 

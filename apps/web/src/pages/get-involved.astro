@@ -1,6 +1,7 @@
 ---
 import PublicLayout from '../../../../packages/ui/src/public/PublicLayout.astro';
 import { sitePath } from '../../../../packages/contracts/src/site.ts';
+import { memberPortalLink } from '../../../../packages/runtime/src/website-config.ts';
 import { projects } from '../../../../packages/publication/src/corporate.ts';
 import { contactTopics } from '../../../../packages/inquiries/src/fields.ts';
 import { InquiryForm } from '../../../../packages/ui/src/public/InquiryForm';
@@ -12,7 +13,7 @@ const csrf = prepareInquiry(Astro);
 const requested = Astro.url.searchParams.get('topic');
 const topic = requested && Object.hasOwn(contactTopics, requested) ? requested as keyof typeof contactTopics : undefined;
 const contact = `${sitePath('get-involved')}?topic=supplier#contact`;
-const membership = `${sitePath('sign-in')}?${new URLSearchParams({ continue: sitePath('membership-request') })}`;
+const membership = memberPortalLink('membership');
 ---
 <PublicLayout title="Get involved" editorial mainClass="editorial-study involvement-page">
   <header class="editorial-intro">

@@ -1,0 +1,11 @@
+# Optional local deployment of the corporate website and its Teamseed portal.
+include:
+  - path:
+      - ${WEBSITE_TEAMSEED_CHECKOUT:-../teamseed}/compose.yaml
+      - ${WEBSITE_TEAMSEED_CHECKOUT:-../teamseed}/compose.fractal-synapse.yaml
+
+services:
+  website:
+    environment:
+      TEAMSEED_PUBLIC_API_ORIGIN: http://app:4321
+      TEAMSEED_BROWSER_ORIGIN: ${TEAMSEED_BROWSER_ORIGIN:-http://127.0.0.1:${TEAMSEED_PORT:-4321}}

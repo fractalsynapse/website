@@ -1,16 +1,11 @@
 import type { Context } from 'cordis';
-import { Hono, type MiddlewareHandler } from 'hono';
+import { Hono } from 'hono';
 import { readBrowserCookie } from '../../../packages/access/src/browser-intents.ts';
 import type { ContractMethod } from '../../../packages/contracts/src/method.ts';
 import type { OperationInput } from '../../../packages/runtime/src/operations.ts';
 import { ExpiredRecord, OperationProblem, unavailableRecord } from '../../../packages/runtime/src/problem.ts';
 
 export const apiPrefix = '/api/v1';
-
-const noStoreRecords: MiddlewareHandler = async (context, next) => {
-  await next();
-  if (!context.res.headers.has('Cache-Control')) context.header('Cache-Control', 'no-store');
-};
 
 async function readJson(request: Request): Promise<unknown> {
   const mediaType = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
@@ -42,38 +37,31 @@ function decode(request: Request, path: Record<string, string>, method: Contract
 
   return { path, query, header, readBody: request.body && method.validateBody ? () => readJson(request) : undefined,
     browserCookie: readBrowserCookie(request.headers.get('cookie')),
-    browserOrigin: request.headers.get('origin') ?? undefined };
+    browserOrigin: request.headers.get('origin') ?? undefined, signal: request.signal };
 }
 
 export const apiGateway = {
-  inject: ['teamseedMounts', 'teamseedOperations', 'teamseedPrincipals'],
+  inject: ['teamseedMounts', 'teamseedOperations'],
   apply(ctx: Context) {
     const app = new Hono().basePath(apiPrefix);
-    app.use('/public/knowledge-export', noStoreRecords);
-    app.use('/public/knowledge-export/preview', noStoreRecords);
-    app.use('/public/records', noStoreRecords);
-    app.use('/public/records/*', noStoreRecords);
-    app.use('/publications/*', noStoreRecords);
-    app.use('/publications', noStoreRecords);
-    app.use('/publication-previews/*', noStoreRecords);
-    app.use('/publication-previews', noStoreRecords);
     app.notFound((c) => c.json(unavailableRecord().toJSON(), 404));
     app.onError((error) => {
       if (error instanceof OperationProblem) {
         const headers = error.status === 401 ? { 'WWW-Authenticate': 'Bearer', ...error.headers } : error.headers;
         return Response.json(error instanceof ExpiredRecord ? error.recovery : error.toJSON(), { status: error.status, headers });
       }
-      console.error('The Teamseed API request failed.', error);
+      console.error('The website API request failed.', error);
       return Response.json({ code: 'unavailable', message: 'This capability is unavailable.' }, { status: 503 });
     });
 
     for (const [id, { method }] of ctx.teamseedOperations.entries()) {
       app.on(method.method, method.path.replace(/\{([^}]+)\}/g, ':$1'), async (c) => {
-        const principal = await ctx.teamseedPrincipals.api(c.req.raw);
         const input = decode(c.req.raw, c.req.param(), method);
-        const { result, status } = await ctx.teamseedOperations.invoke(id, input, principal, 'api');
+        const { result, status } = await ctx.teamseedOperations.invoke(id, input, null, 'api');
         if (result instanceof Response) {
-          for (const [name, value] of Object.entries(method.responseHeaders)) result.headers.set(name, value);
+          if (result.ok) for (const [name, value] of Object.entries(method.responseHeaders)) {
+            if (!result.headers.has(name)) result.headers.set(name, value);
+          }
           return result;
         }
         const init = { status, headers: method.responseHeaders };

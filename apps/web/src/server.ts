@@ -2,43 +2,33 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import type { Context } from 'cordis';
 import sirv from 'sirv';
-import { mcpPath } from '../../../packages/contracts/src/approved.ts';
-import { sitePath } from '../../../packages/contracts/src/site.ts';
-import { brokerAvailable } from '../../../packages/access/src/identity-connections.ts';
-import type { LocalConfig } from '../../../packages/runtime/src/local-config.ts';
+import { legacyTeamseedRedirect } from '../../../packages/contracts/src/legacy-teamseed-paths.ts';
+import type { WebsiteConfig } from '../../../packages/runtime/src/website-config.ts';
 
 type NodeHandler = (request: IncomingMessage, response: ServerResponse) => void | Promise<void>;
-export type WebLocals = { mcpEndpoint: string; platfolioSignIn?: boolean; teamseedPasswordReset?: string };
-type AstroHandler = (request: IncomingMessage, response: ServerResponse, next?: undefined, locals?: WebLocals) => Promise<void>;
 
 declare module 'cordis' {
   interface Context {
-    teamseedWeb: NodeHandler;
+    websiteWeb: NodeHandler;
   }
 }
 
 export const webGateway = {
-  inject: ['teamseedPool'],
-  async apply(ctx: Context, config: LocalConfig) {
+  async apply(ctx: Context, config: WebsiteConfig) {
     const dist = new URL('../../../dist/', import.meta.url);
-    const { handler }: { handler: AstroHandler } = await import(new URL('server/entry.mjs', dist).href);
+    const { handler }: { handler: NodeHandler } = await import(new URL('server/entry.mjs', dist).href);
     const assets = sirv(fileURLToPath(new URL('client/', dist)));
-    const mcpEndpoint = new URL(mcpPath, config.origin).href;
-    const passwordReset = new URL(`${config.issuer.pathname}/login-actions/reset-credentials`, config.issuer);
-    passwordReset.searchParams.set('client_id', 'teamseed-web');
-
-    ctx.provide('teamseedWeb', async (request, response) => {
-      const path = new URL(request.url ?? '/', config.origin).pathname;
-      const showProvider = path === sitePath('sign-in') || path === sitePath('account-recovery');
-      const locals: WebLocals = { mcpEndpoint };
-      if (showProvider) {
-        locals.platfolioSignIn = await brokerAvailable(ctx.teamseedPool, config).catch(() => false);
-        locals.teamseedPasswordReset = passwordReset.href;
+    ctx.provide('websiteWeb', (request, response) => {
+      const redirect = legacyTeamseedRedirect(request, config.origin, config.teamseedBrowserOrigin);
+      if (redirect) {
+        response.writeHead(redirect.status, redirect.headers).end();
+        return;
       }
       assets(request, response, () => {
-        Promise.resolve(handler(request, response, undefined, locals)).catch(() => {
+        void Promise.resolve(handler(request, response)).catch((error) => {
+          console.error('The website page could not render.', error);
           if (response.headersSent) return response.destroy();
-          response.writeHead(500).end('The page is unavailable.');
+          response.writeHead(503, { 'Cache-Control': 'no-store' }).end('The page is unavailable.');
         });
       });
     });

@@ -11,6 +11,7 @@ export type OperationInput = {
   body?: unknown;
   browserCookie?: string;
   browserOrigin?: string;
+  signal?: AbortSignal;
 };
 
 export type OperationChannel = 'api' | 'mcp';
