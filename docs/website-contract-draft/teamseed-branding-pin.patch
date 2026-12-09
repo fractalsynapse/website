@@ -1,0 +1,24 @@
+diff --git a/docs/sitemap.yaml b/docs/sitemap.yaml
+--- a/docs/sitemap.yaml
++++ b/docs/sitemap.yaml
+@@ -14,7 +14,7 @@
+   mcp: mcp.yaml
+   design: design.md
+   workflows: workflows.md
+-  teamseedOpenApi: https://github.com/fractalsynapse/teamseed/blob/41df3ba38bfd995b1bf66d6c088cda54e7c5fc32/docs/openapi.yaml
++  teamseedOpenApi: https://github.com/fractalsynapse/teamseed/blob/2977595a73594de815178afc0422f7e5ec980bc8/docs/openapi.yaml
+ address:
+   origin: The configured Fractal Synapse website origin owns public pages, exact citations, and section anchors.
+   placeholders: Each placeholder is one complete encoded path segment. Retain the recorded slug and exact edition ID.
+diff --git a/docs/openapi.yaml b/docs/openapi.yaml
+--- a/docs/openapi.yaml
++++ b/docs/openapi.yaml
+@@ -10,7 +10,7 @@
+ jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+ x-governance-ref: sitemap.yaml#/governance
+ x-browser-handoffs: sitemap.yaml#/browserHandoffs
+-x-teamseed-openapi: https://github.com/fractalsynapse/teamseed/blob/41df3ba38bfd995b1bf66d6c088cda54e7c5fc32/docs/openapi.yaml
++x-teamseed-openapi: https://github.com/fractalsynapse/teamseed/blob/2977595a73594de815178afc0422f7e5ec980bc8/docs/openapi.yaml
+ servers:
+   - url: /api/v1
+     description: Same-origin website API

@@ -2,7 +2,7 @@
 include:
   - path:
       - ${WEBSITE_TEAMSEED_CHECKOUT:-../teamseed}/compose.yaml
-      - ${WEBSITE_TEAMSEED_CHECKOUT:-../teamseed}/compose.fractal-synapse.yaml
+      - ./deployment/fractal-synapse/teamseed.compose.yaml
 
 services:
   website:
