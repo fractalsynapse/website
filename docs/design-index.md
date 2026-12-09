@@ -1,7 +1,7 @@
 # Fractal Synapse website design index
 
 Use this index with the [website workflows](workflows.md), [design guide](design.md), and [locked sitemap](sitemap.yaml). It covers the corporate website, anonymous governance reads, inquiry intake, and handoffs to Teamseed.
-The [post-split contract patch](website-contract-draft/post-split-cleanup.patch) awaits approval. The checked-in sitemap and OpenAPI remain at the released lock.
+The [contract lock](contract-lock.json) records the approved [post-split contract patch](website-contract-draft/post-split-cleanup.patch).
 
 ## Workflow map
 
@@ -204,7 +204,7 @@ Fixture `/record/supplier-onboarding/versions/ver_supplier_onboarding_4`
 
 Check topic preselection, validation, retry, and the saved receipt. Follow Check membership to the Teamseed continuation.
 
-[Website HTTP](openapi.yaml) · `submitPublicInquiry`. The released sitemap also lists `getPublicSite` here. The page renders its participation content directly.
+[Website HTTP](openapi.yaml) · `submitPublicInquiry`.
 
 | State | Desktop | Mobile |
 | --- | --- | --- |

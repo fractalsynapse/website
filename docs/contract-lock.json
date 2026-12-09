@@ -1,11 +1,11 @@
 {
   "state": "locked",
   "version": "0.2.0-draft",
-  "approvedRevision": "eabaf1ba9f728c4ca924ee76906cb68111c9f974",
-  "approval": "The maintainer explicitly approved this exact Phase 6 Fractal Synapse website contract revision on December 8, 2026.",
+  "approvedRevision": "34fe3c91f401a5694c378be4048ac8922f4f7b49",
+  "approval": "The maintainer explicitly approved this exact post-split website contract revision on December 9, 2026.",
   "files": {
-    "docs/sitemap.yaml": "c068a0ede01583e7c0cbf888d0e08200baed9808936aa4937ebb6e1adcca2ae9",
-    "docs/openapi.yaml": "bbee1d32aa9cd6e26d33aeffebab99ff98f0abd081f718d85119ad0382051d84",
+    "docs/sitemap.yaml": "57795b47f7b223e1138246a506646288a6d295dd76ea482a3770d2367d207303",
+    "docs/openapi.yaml": "51f5c7e3b463df8325d4166ef3bc67e0fcaa4e0ae1594c15a052b8672747200c",
     "docs/mcp.yaml": "19f31080164a289123340efc80c0d3e873cb4e55e1ce4b66d81f038090bc008a"
   }
 }
