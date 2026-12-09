@@ -5,14 +5,11 @@ import FlowSteps from '../../../../../packages/ui/src/public/FlowSteps.astro';
 import { sitePath } from '../../../../../packages/contracts/src/site.ts';
 import { decisionSteps } from '../../../../../packages/publication/src/corporate.ts';
 import type { PublicBooks } from '../../../../../packages/publication/src/public-records.ts';
-import { fetchOperation } from '../../api-client.ts';
+import { readTeamseedPublic } from '../../public-reader.ts';
 import { loadPublicSite } from '../../public-library.ts';
 
-const [site, publicRecords] = await Promise.all([
-  loadPublicSite(Astro.request),
-  fetchOperation(Astro.request, 'listPublicRecords', {}, new URLSearchParams({ limit: '1' })),
-]);
-const documents: PublicBooks | undefined = publicRecords.ok ? await publicRecords.json() : undefined;
+const site = loadPublicSite();
+const documents = await readTeamseedPublic<PublicBooks>(Astro.request, 'listPublicRecords', new URLSearchParams({ limit: '1' }));
 const editorialStepCopy: Record<string, string> = {
   Propose: 'Show the exact revision and explain why it’s needed.',
   'Record & share': 'Record the result and effective date. Publish or export the approved edition.',

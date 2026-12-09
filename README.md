@@ -1,52 +1,54 @@
-# Teamseed
+# Fractal Synapse website
 
-Teamseed is the public website and governance workspace for Fractal Synapse, a multi-stakeholder cooperative. It gives employees, customers, suppliers, and investors a shared record of what the cooperative has decided, which rules are in force, and how its strategies are performing.
-
-## What Teamseed does
-
-- **Make governance readable.** Visitors can learn about Fractal Synapse, find Platfolio, and read, cite, or export published governance documents.
-- **Develop and decide together.** Members draft linked, versioned documents, compare changes section by section, and discuss arguments for and against a proposal. Eligible members vote in the employee, customer, supplier, or investor chamber under one cooperative voting policy that defines chamber weights and decision rules.
-- **Track strategy with evidence.** Purpose and objectives guide goals with success criteria. Strategies support those goals and define measurable targets. Each observation preserves the target that applied when it was recorded.
-- **Share approved knowledge.** Authorized members and agents can export the editions in force as a Markdown knowledge pack for people and AI to use. Agents can also read exact records, prepare drafts for human review, and submit progress reports within the scope of a grant.
-
-[Service workflows](docs/workflows.md) · [Design index](docs/design-index.md)
+Fractal Synapse’s public website serves the company and project pages, public benefit objectives, contact and investor inquiries, and the mini prospectus. It reads published governance from a configured Teamseed instance. Teamseed owns member sign-in, decisions, and the underlying governance records.
 
 ## Run locally
 
-With Docker and the Compose plugin installed, run these commands from the repository root. The bundled defaults work without an `.env` file.
+Start the website, its inquiry database, and its local mail inbox with Docker Compose.
 
 ```sh
-docker compose config --quiet
 docker compose up --build --wait
 ```
 
-Open [Teamseed on port 4321](http://127.0.0.1:4321). Sign in with a bundled fixture to explore the workspace, or follow the supplier onboarding example from the local development guide. Keycloak provides single sign-on, including a local Platfolio broker for customer and supplier fixtures. The stack also includes PostgreSQL 18 and Mailpit for test email. [Local development guide](docs/local-development.md#start-and-inspect-the-stack)
+Open the [website](http://127.0.0.1:4322) or the [inquiry inbox](http://127.0.0.1:18085). The website and Teamseed use separate databases and delivery workers. The corporate pages and inquiry forms remain available during a governance service outage. Visitors can retry required governance reads at the same address.
 
-Use `docker compose down` to stop the stack and retain local records and exports. The HTTP API is under `/api/v1`, and the MCP endpoint is `/mcp` on the same origin. [Compose configuration](compose.yaml)
+For a website connected to an existing Teamseed installation, set the origins in a local `.env` file. The API origin must be reachable from inside the website container.
 
-## Develop and verify
+| Setting | Purpose |
+| --- | --- |
+| `WEBSITE_ORIGIN` | Public website origin used for same-origin inquiry submissions. |
+| `WEBSITE_PORT` | Loopback port published by Compose. Change the port in `WEBSITE_ORIGIN` with it. |
+| `TEAMSEED_PUBLIC_API_ORIGIN` | Teamseed API origin reachable from inside the website container. |
+| `TEAMSEED_BROWSER_ORIGIN` | Teamseed origin reachable by a visitor’s browser. |
+| `WEBSITE_MAIL_PORT` | Loopback port for the website’s local Mailpit inbox. |
 
-Astro serves the web UI and React islands in `apps/web`. Hono serves the API in `apps/api`, and `apps/mcp` serves the MCP tools and resource templates. Cordis composes the shared TypeScript packages that implement governance, documents, publication, progress, and access. [Architecture](docs/architecture.md) · [UI architecture](docs/ui-architecture.md)
+In Teamseed’s Organization settings, select **Use your website** after configuring the public reader origin. The website handles citation destinations and streams public knowledge packs from Teamseed. The API client only sends the selected public operation inputs.
 
-For local checks and audits, use Node.js 24 and Linux `flock` from util-linux. Stop the development stack before running an audit. The runner creates and removes its own disposable Compose stack.
+## Run with Teamseed locally
+
+Use the combined configuration when both applications run on the same machine. It reads the two checkouts, starts one Compose project, and keeps each application’s data in its own volumes. The website reaches Teamseed on the internal network while browsers sign in on Teamseed’s loopback port. [Compose include](https://docs.docker.com/reference/compose-file/include/)
+
+```sh
+TEAMSEED_PUBLIC_READER_ORIGIN=http://127.0.0.1:4322 \
+  docker compose -p fractal-synapse -f compose.yaml -f compose.fractal-synapse.yaml up --build --wait
+```
+
+Open the [website](http://127.0.0.1:4322) and the [Teamseed portal](http://127.0.0.1:4321). Set `WEBSITE_TEAMSEED_CHECKOUT` if Teamseed is elsewhere. When changing the website’s address, set `WEBSITE_ORIGIN` and `TEAMSEED_PUBLIC_READER_ORIGIN` to the same new origin. A fresh Teamseed database opens founding setup, with the local Platfolio broker configuration available for Fractal Synapse. For an existing Fractal Synapse installation, follow the [data transfer and rollback procedure](docs/inquiry-cutover.md) and use its existing Compose project name to retain the original Teamseed volumes.
+
+For a retained Fractal Synapse installation, set `TEAMSEED_FRACTAL_SYNAPSE_COMPATIBILITY=1` to preserve the existing sign-in and workspace presentation. Select **Use your website** in Teamseed’s Organization settings to activate the corporate citation address. Keep fixture seeding off when using retained data. [Portal origin migration](../../teamseed/docs/split-phase-6-review.md#local-deployment-and-portal-origin)
+
+The local release pairs this website with Teamseed build `9ee94148e4cbce32d4ca12063a0b987821a4f7b3`. The website builds with a checked-in route table from its approved Teamseed sitemap. When updating Teamseed, record the new build and regenerate the table with `node scripts/pin-teamseed-routes.mjs` followed by the exact Teamseed contract commit. The generator verifies coverage of the previously released member bookmarks. [Route pin](packages/contracts/src/teamseed-route-pin.json) · [Bookmark behavior](docs/legacy-member-links.md)
+
+## Verify
+
+Use Node 24 for the local checks and Chromium for browser acceptance.
 
 ```sh
 npm ci
 npx playwright install chromium
 npm test
+npm run build
 npm run audit
-npm run audit -- visual
 ```
 
-`npm test` checks contracts, types, source size, unit behavior, and the visual gate itself. The live audit exercises HTTP, MCP, Playwright, and package integration. The visual audit checks indexed roles and states against the approved mockups. [Audit commands](docs/local-development.md#run-a-single-stack-audit) · [Visual acceptance guide](docs/local-development.md#verify-mockup-parity)
-
-## Project references
-
-| Reference | Use it to |
-| --- | --- |
-| [Design index](docs/design-index.md) | Find workflow steps, pages, mockups, and their API and MCP operations. |
-| [Design guide](docs/design.md) and [color palette](docs/color-palette.png) | Review the visual language and component states. |
-| [Sitemap](docs/sitemap.yaml), [OpenAPI](docs/openapi.yaml), and [MCP catalog](docs/mcp.yaml) | Check the approved interface for each gateway. |
-| [Contract lock](docs/contract-lock.json) | Identify the approved contract revision. Changes require maintainer approval. |
-| [Implementation plan](docs/plan.md) and [checklist](docs/checklist.md) | Trace the delivery phases and their verification evidence. |
-| [AGENTS.md](AGENTS.md) | Follow repository guidance when contributing with an agent. |
+The audit uses the sibling Teamseed checkout and the shared single-stack runner. It starts one disposable Compose project with both applications and removes its test data on exit. Set `WEBSITE_TEAMSEED_CHECKOUT` if Teamseed is in another directory. [Split review](docs/website-split-review.md) · [Design index](docs/design-index.md) · [Contract lock](docs/contract-lock.json)

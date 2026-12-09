@@ -41,7 +41,7 @@ test('the supplier entry selects a topic and a lost response can be retried with
   expect(keys[0]).toBe(keys[1]);
   const { id } = first as { id: string };
   await expect(page.getByText(id, { exact: true })).toBeVisible();
-  const mailpit = new URL(process.env.TEAMSEED_ACCEPTANCE_MAIL ?? 'http://127.0.0.1:18084');
+  const mailpit = new URL(process.env.WEBSITE_ACCEPTANCE_MAIL ?? 'http://127.0.0.1:18085');
   await expect.poll(async () => {
     const list = await (await fetch(new URL('/api/v1/messages?limit=50', mailpit))).json();
     return list.messages.filter((entry: { Subject: string }) => entry.Subject.includes(id)).length;
@@ -74,5 +74,5 @@ test('an anonymous visitor can download the approved prospectus before sending a
   expect(Object.keys(result.request().postDataJSON()).sort()).toEqual(['email', 'name', 'topic']);
   expect(Object.keys(await result.json()).sort()).toEqual(['id', 'receivedAt']);
   await expect(page.getByRole('heading', { name: 'Inquiry received' })).toBeVisible();
-  expect((await page.request.get(apiEndpoint('getSession'))).status()).toBe(401);
+  expect((await page.request.get('/api/v1/me')).status()).toBe(404);
 });

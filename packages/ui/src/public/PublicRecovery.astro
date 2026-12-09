@@ -1,0 +1,70 @@
+---
+import PublicLayout from './PublicLayout.astro';
+import { sitePath } from '../../../contracts/src/site.ts';
+import { publicShelves } from '../../../publication/src/shelves.ts';
+
+interface Props { state: 'library' | 'edition' | 'export' }
+const { state } = Astro.props;
+const views = {
+  library: {
+    title: 'Governance documents unavailable',
+    message: 'The library is temporarily unavailable. Try again to reopen your current search.',
+    alternate: 'Back to homepage', to: sitePath('home'),
+  },
+  edition: {
+    title: 'Published record unavailable',
+    message: 'This record is temporarily unavailable. Try again to reopen this address.',
+    alternate: 'Browse governance documents', to: sitePath('public-record'),
+  },
+  export: {
+    title: 'Export preview unavailable',
+    message: 'The preview is temporarily unavailable. Try again to check which published editions are available for your selected shelves.',
+    alternate: 'Change shelves', to: `${Astro.url.pathname}?${new URLSearchParams([...Astro.url.searchParams].map(
+      ([name, value]) => [name, name === 'export' ? 'choose' : value]))}`,
+  },
+};
+const { title, message, alternate, to } = views[state];
+const retry = `${Astro.url.pathname}${Astro.url.search}`;
+const selectedShelves = Astro.url.searchParams.getAll('shelves');
+const selected = publicShelves.filter(({ id }) => !selectedShelves.length || selectedShelves.includes(id));
+---
+<PublicLayout {title} editorial recovery section={sitePath('public-record')}>
+  <section class="recovery" aria-labelledby="recovery-title">
+    <h1 id="recovery-title">{title}</h1>
+    <p>{message}</p>
+    {state === 'export' && <p class="selection">Selected shelves · {selected.map(({ title }) => title).join(', ')}</p>}
+    <div class="actions">
+      <a class="primary-action editorial-button" href={retry} data-public-retry>{state === 'export' ? 'Try preview again' : 'Try again'}</a>
+      <a class="editorial-action" href={to}>{alternate}</a>
+    </div>
+  </section>
+</PublicLayout>
+
+<script>
+  const retry = document.querySelector<HTMLAnchorElement>('[data-public-retry]');
+  if (retry) {
+    const address = retry.pathname + retry.search;
+    const preserveFragment = () => retry.setAttribute('href', address + location.hash);
+    preserveFragment();
+    window.addEventListener('hashchange', preserveFragment);
+    retry.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      // An exact self-link with a fragment can scroll without making a new request.
+      event.preventDefault();
+      location.reload();
+    });
+  }
+</script>
+
+<style>
+  .recovery { display: grid; align-content: center; min-height: 610px; padding-block: 48px; }
+  .recovery h1 { max-width: 18ch; margin-block: 0 16px; font-size: clamp(38px, 5.4vw, 76px); font-weight: 650; letter-spacing: -.048em; }
+  .recovery p { max-width: 55ch; margin-block: 0; color: var(--secondary); font-size: 18px; line-height: 1.55; }
+  .recovery .selection { margin-block: 16px 0; font-size: 15px; }
+  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; }
+  .actions > a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 680px) {
+    .recovery { align-content: start; min-height: 385px; padding-block: 42px 63px; }
+    .recovery p { font-size: 16px; }
+  }
+</style>

@@ -1,0 +1,14 @@
+# Fractal Synapse corporate website protocol boundary.
+contract: fractal-synapse.website-mcp
+version: 0.1.0-draft
+governanceRef: sitemap.yaml#/governance
+transport:
+  product:
+    endpoint: null
+  state: unserved
+bindings:
+  source: openapi.yaml
+  browserOnly: [submitPublicInquiry]
+  upstream: Hand governance agents to the cooperative's Teamseed instance under its own contract and authorization.
+tools: {}
+resources: {}

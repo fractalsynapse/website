@@ -13,6 +13,32 @@
 
 [Interaction targets](#interaction-targets) · [Walkthroughs for review](#walkthroughs-for-review) · [Decisions from the workflow review](#decisions-from-the-workflow-review)
 
+## Website workflows for the repository split
+
+These workflows define the Fractal Synapse site after the split. The existing public references below remain the visual baseline. [Website split review](website-split-review.md)
+
+### Discover Fractal Synapse and enter the cooperative portal
+
+A visitor opens Home or a shared company link. **What we do** describes the projects and directs visitors to live project sites and their source repositories. **Purpose**, **Cooperative**, and **Membership** explain the public benefit objectives and how to participate. **Sign in** opens the Fractal Synapse Teamseed instance. **Check membership** goes directly to the membership continuation. Teamseed reuses an active session or verifies the person before opening the authorized task. A shared proposal, ballot, or invitation stays on Teamseed and keeps its exact continuation.
+
+**Done when** a visitor can reach the company information or project they came for, and a member who starts from a deep link returns to that task after authentication.
+
+### Open a member bookmark from before the split
+
+A member opens a saved Teamseed address on the old combined origin. The corporate site sends the recognized browser route to the configured Teamseed portal. Keep the exact record ID and applicable query. Teamseed checks access and sign-in and resumes the authorized task. For an unknown old address, use the website’s existing 404. **Done when** the member reaches the same authorized record or follows the existing recovery path with no data disclosed by the website. [Proposed aliases and fixtures](legacy-member-links.md)
+
+### Read, cite, and export public governance documents
+
+A visitor opens **Governance documents** and filters the library or starts from a shared citation. Use Teamseed’s public projection to render current and exact editions at the existing `/record` paths. Preserve section anchors. A withdrawn or hidden edition displays the public 404. A temporary upstream failure offers a retry at the current address and keeps any filters or chosen shelves. **Export knowledge** offers five shelves, shows Teamseed’s exact manifest for the selection, and streams the file Teamseed returns. The download rechecks visibility at its own cutoff. An interrupted stream can be downloaded again with the same shelf selection.
+
+**Done when** the visitor can share an exact citation, obtain the same edition through that citation, and download the complete public pack.
+
+### Contact Fractal Synapse or start an investor conversation
+
+From **Get involved**, carry the selected topic into the contact form. From Teamseed’s **Recover sign-in**, go directly to the contact form with the account access topic selected. From **Investing in Fractal Synapse**, offer the prospectus before the short inquiry form. The website records the submission and returns its reference from the form. Mail delivery retries independently. Preserve the entered fields and retry the same submission after a lost response. Staff use Teamseed for any subsequent membership invitation or admission.
+
+**Done when** the visitor receives a saved reference and the designated inbox receives one delivery for that submission.
+
 ## What the service must make easy
 
 A visitor can tell what Fractal Synapse does and how to participate. A member can see which version is in force, how to influence the next version, and what their vote applies to. A team can export its governing strategy and cite the approved direction in its project issue tracker. A publisher can expose the authorized public edition of the same record. Agents can export, read, and cite approved knowledge and prepare proposals for human review.

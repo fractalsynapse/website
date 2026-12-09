@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractal Synapse public recovery references</title>
+<link rel="stylesheet" href="../../packages/ui/src/tokens.css">
+<link rel="stylesheet" href="../../packages/ui/src/public/editorial.css">
+<style>
+  @font-face { font-family: 'Geist Variable'; src: url('../../config/keycloak/themes/teamseed/login/resources/fonts/geist.woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Space Grotesk Variable'; src: url('../../config/keycloak/themes/teamseed/login/resources/fonts/space-grotesk.woff2'); font-weight: 300 700; }
+  .frame { width: min(calc(100% - 112px), 1280px); margin-inline: auto; }
+  header, footer, nav, .actions { display: flex; align-items: center; }
+  header, footer { justify-content: space-between; gap: 16px; }
+  header { min-height: 80px; border-bottom: 1px solid var(--divider); }
+  header nav { gap: 28px; }
+  header nav a { color: var(--text); font-size: 14px; font-weight: 550; text-decoration: none; }
+  header nav a[aria-current] { color: var(--link); font-weight: 680; text-decoration: underline; text-underline-offset: 6px; }
+  footer { padding-block: 24px 31px; border-top: 1px solid var(--divider); }
+  footer nav { gap: 22px; font-size: 13px; }
+  .wordmark { align-content: center; min-height: 44px; }
+  .wordmark img { display: block; width: 267px; max-width: 100%; filter: brightness(.74) contrast(3.7); mix-blend-mode: multiply; }
+  footer .wordmark img { width: 185px; }
+  .recovery { display: grid; align-content: center; min-height: 610px; padding-block: 48px; }
+  .recovery h1 { max-width: 18ch; margin-block: 0 16px; font-size: clamp(38px, 5.4vw, 76px); font-weight: 650; letter-spacing: -.048em; }
+  .recovery p { max-width: 55ch; margin-block: 0; color: var(--secondary); font-size: 18px; line-height: 1.55; }
+  .recovery .selection { margin-block: 16px 0; font-size: 15px; }
+  .actions { flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; }
+  .actions > a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 680px) {
+    .frame { width: calc(100% - 32px); }
+    header { flex-wrap: wrap; gap: 6px 11px; min-height: 64px; padding-block: 10px; }
+    header .wordmark img { width: clamp(180px, 58vw, 236px); }
+    header nav { order: 3; width: 100%; min-height: 44px; gap: 10px; }
+    header nav a, footer nav { font-size: 12px; }
+    footer { display: grid; gap: 12px; }
+    footer nav { flex-wrap: wrap; gap: 10px 12px; }
+    .recovery { align-content: start; min-height: 385px; padding-block: 42px 63px; }
+    .recovery p { font-size: 16px; }
+  }
+  @media (max-width: 379px) { header nav { display: grid; grid-template-columns: repeat(2, max-content); } }
+</style>
+<header class="frame">
+  <a class="wordmark" href="/"><img src="../mockups/assets/fractalsynapse-wordmark.png" alt="Fractal Synapse"></a>
+  <nav aria-label="Primary"></nav>
+  <a class="secondary-action editorial-button" href="/sign-in">Sign in</a>
+</header>
+<main class="frame recovery" aria-labelledby="recovery-title">
+  <h1 id="recovery-title"></h1>
+  <p id="explanation"></p>
+  <p class="selection" hidden></p>
+  <div class="actions">
+    <a id="retry" class="primary-action editorial-button"></a>
+    <a id="alternate" class="editorial-action"></a>
+  </div>
+</main>
+<footer class="frame">
+  <a class="wordmark" href="/"><img src="../mockups/assets/fractalsynapse-wordmark.png" alt="Fractal Synapse"></a>
+  <nav aria-label="Footer"></nav>
+</footer>
+<script type="module">
+  const views = {
+    library: {
+      title: 'Governance documents unavailable',
+      message: 'The library is temporarily unavailable. Try again to reopen your current search.',
+      path: '/record?type=strategy&goalSlug=pilot-self-hosted-deployments',
+      retry: 'Try again', alternate: 'Back to homepage', to: '/',
+    },
+    edition: {
+      title: 'Published record unavailable',
+      message: 'This record is temporarily unavailable. Try again to reopen this address.',
+      path: '/record/supplier-onboarding/versions/ver_supplier_onboarding_4#onboarding-commitment',
+      retry: 'Try again', alternate: 'Browse governance documents', to: '/record',
+    },
+    export: {
+      title: 'Export preview unavailable',
+      message: 'The preview is temporarily unavailable. Try again to check which published editions are available for your selected shelves.',
+      selection: 'Selected shelves · Goals, Strategies',
+      path: '/record?type=strategy&export=preview&shelves=goals&shelves=strategies',
+      retry: 'Try preview again', alternate: 'Change shelves', to: '/record?type=strategy&export=choose&shelves=goals&shelves=strategies',
+    },
+  };
+  const view = views[new URLSearchParams(location.search).get('state')] ?? views.library;
+  for (const nav of document.querySelectorAll('nav')) {
+    const entries = { 'What we do': '/what-we-do', Purpose: '/purpose', Cooperative: '/cooperative', 'Governance documents': '/record' };
+    for (const [label, path] of Object.entries(entries)) {
+      const link = document.createElement('a');
+      Object.assign(link, { href: path, textContent: label });
+      if (path === '/record' && nav.closest('header')) link.setAttribute('aria-current', 'location');
+      nav.append(link);
+    }
+  }
+  document.querySelector('h1').textContent = view.title;
+  document.querySelector('#explanation').textContent = view.message;
+  Object.assign(document.querySelector('#retry'), { href: view.path, textContent: view.retry });
+  Object.assign(document.querySelector('#alternate'), { href: view.to, textContent: view.alternate });
+  if (view.selection) Object.assign(document.querySelector('.selection'), { hidden: false, textContent: view.selection });
+</script>
+</html>

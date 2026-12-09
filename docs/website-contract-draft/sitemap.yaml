@@ -1,0 +1,186 @@
+# Fractal Synapse public website routes and shared contract approval.
+contract: fractal-synapse.website-sitemap
+version: 0.1.0-draft
+sourceRevision: c30e6c759860bc5a48fae444aeb08d3510f62d31
+governance:
+  appliesTo: [sitemap.yaml, openapi.yaml, mcp.yaml]
+  sources: [design.md, workflows.md, design-index.md]
+  lock:
+    approver: Authorized human Fractal Synapse website maintainer
+    record: Record approval of the exact Git revision and file digests in contract-lock.json.
+    afterLock: Show the exact patch before editing. Record separate approval of the resulting candidate revision.
+references:
+  openapi: openapi.yaml
+  mcp: mcp.yaml
+  design: design.md
+  workflows: workflows.md
+  teamseedOpenApi: https://github.com/fractalsynapse/teamseed/blob/c30e6c759860bc5a48fae444aeb08d3510f62d31/docs/openapi.yaml
+address:
+  origin: The configured Fractal Synapse website origin owns public pages, exact citations, and section anchors.
+  placeholders: Each placeholder is one complete encoded path segment. Retain the recorded slug and exact edition ID.
+navigation:
+  public:
+    - what-we-do
+    - purpose
+    - cooperative
+    - public-record
+  memberPortal:
+    label: Sign in
+    destination: Configured Teamseed browser origin and /sign-in
+teamseed:
+  consumedOperations:
+    - listPublicRecords
+    - getPublicRecord
+    - previewPublicKnowledgeExport
+  downloadOperation: downloadPublicKnowledgeExport
+  membershipContinuation: Use Teamseed's /sign-in?continue= with the fixed /work/account/membership path for Check membership. Preserve provider=platfolio on the existing Platfolio sign-in link. Teamseed validates and resumes its own paths.
+  transport: >-
+    Read only from the configured server-side Teamseed origin. Send the allowlisted query or path inputs without
+    the visitor's cookies or authorization. Public citation paths belong to this website. Human sign-in uses
+    the separately configured Teamseed browser origin.
+fallback:
+  notFound:
+    status: 404
+    render: Approved public 404 for an unknown route, hidden record, or withdrawn edition.
+  unavailable:
+    status: 503
+    render: >-
+      For a temporary failure on a required library, edition, or manifest read, show a retryable state at the
+      requested URL. Use the current filters, exact record and section address, or selected shelves on retry.
+      Keep the standard site header and footer. Use no-store and omit the unavailable publication body.
+routes:
+  home:
+    label: Fractal Synapse
+    path: /
+    role: visitor
+    access: public
+    operations:
+      - getPublicSite
+    primaryAction:
+      label: Get involved
+      to: get-involved
+    teamseedOperations:
+      - listPublicRecords
+    roleNotes: Render the Fractal Synapse home page for all website visitors. The Sign in link opens Teamseed, where an active Teamseed session continues to Work Home.
+  what-we-do:
+    label: What we do
+    path: /what-we-do
+    parent: home
+    role: visitor
+    access: public
+    operations:
+      - getPublicSite
+  purpose:
+    label: Purpose
+    path: /purpose
+    parent: home
+    role: visitor
+    access: public
+    operations: []
+    roleNotes: Filter published purpose and objectives and link only to their authorized public relations.
+    teamseedOperations:
+      - listPublicRecords
+  cooperative:
+    label: Cooperative
+    path: /cooperative
+    parent: home
+    role: visitor
+    access: public
+    operations:
+      - getPublicSite
+    primaryAction:
+      label: Explore membership
+      to: membership
+    teamseedOperations:
+      - listPublicRecords
+  membership:
+    label: Membership
+    path: /cooperative/membership
+    parent: cooperative
+    role: visitor
+    access: public
+    operations:
+      - getPublicSite
+    primaryAction:
+      label: Get involved
+      to: get-involved
+  investor-inquiries:
+    label: Investing in Fractal Synapse
+    path: /cooperative/membership/investors
+    parent: membership
+    role: visitor
+    access: public
+    operations:
+      - submitPublicInquiry
+      - downloadInvestorProspectus
+    roleNotes: Publish the approved investor copy and offer the prospectus before asking for contact information.
+      Require name and reply email. Discussion text is optional. Inquiry intake does not issue an invitation.
+    navigation: false
+  investor-prospectus:
+    label: Download mini prospectus
+    path: /cooperative/membership/investors/mini-prospectus.pdf
+    parent: investor-inquiries
+    role: visitor
+    access: public
+    operations:
+      - downloadInvestorProspectus
+    navigation: false
+  public-record:
+    label: Governance documents
+    path: /record
+    parent: home
+    role: visitor
+    access: public
+    operations:
+      - downloadPublicKnowledgeExport
+    roleNotes: >-
+      Show Bylaws, Purpose and objectives, Goals, Strategies, and Other governance records. Bind type=goal to
+      the Goals shelf and retain objectiveSlug and goalSlug in the URL. Use type=goal with objectiveSlug to
+      list available goals for an objective. Preserve filters and return position. Open the current book from
+      its title and keep its parent link inside the card. Show the saved edition number on each numbered
+      book. Export knowledge selects shelves on this page, independently of the library query and page cursor.
+      Offer the five approved export shelves, including Other published documents, and exclude decision bodies.
+      Show Teamseed's preview cutoff and included editions before download. Download rechecks visibility and
+      uses its own cutoff. Keep the selected shelves when retrying a failed preview or download.
+    teamseedOperations:
+      - listPublicRecords
+      - previewPublicKnowledgeExport
+  public-edition:
+    label: Published record
+    path: /record/{slug}
+    parent: public-record
+    role: visitor
+    access: public
+    operations: []
+    roleNotes: Show permitted parent and immediate supporting books from current published editions. Show a goal's
+      success criterion in its book. Display the current published document edition number beside its
+      publication date. Render a public 404 for an unavailable edition and a retryable message when Teamseed
+      is temporarily unavailable.
+    teamseedOperations:
+      - getPublicRecord
+  public-version:
+    label: Published edition
+    path: /record/{slug}/versions/{versionId}
+    parent: public-edition
+    role: visitor
+    access: public
+    operations: []
+    roleNotes: Bind the route’s versionId to the API query. Preserve exact edition identity and publication
+      visibility. Show a goal's saved success criterion and link to exact related editions when independently
+      public. Use the exact published document edition number in the heading metadata and citation. Omit the
+      label if null. Preserve exact citation identity. Use the same unavailable handling as the current
+      record.
+    navigation: false
+    teamseedOperations:
+      - getPublicRecord
+  get-involved:
+    label: Get involved
+    path: /get-involved
+    parent: home
+    role: visitor
+    access: public
+    operations:
+      - getPublicSite
+      - submitPublicInquiry
+    roleNotes: Carry the selected topic into the website contact form. Check membership opens the exact
+      Teamseed membership continuation. Preserve /get-involved?topic=account_access#contact for recovery.

@@ -4,7 +4,7 @@ import type { SiteRoute } from './approved.ts';
 
 const { routes: routeTable, navigation } = readApprovedFile<{
   routes: Record<string, SiteRoute>;
-  navigation: { account: string[] };
+  navigation: { public: string[]; account?: string[] };
 }>('sitemap.yaml');
 
 export function sitePath(id: string, parameters: Record<string, string> = {}) {
@@ -17,12 +17,12 @@ export function proposalDiscussionPath(proposalId: string, candidateVersionId: s
   return `${sitePath('proposal', { proposalId })}?${new URLSearchParams({ tab: 'arguments', candidateVersionId })}`;
 }
 
-export const publicPageLinks = ['what-we-do', 'purpose', 'cooperative', 'public-record'].map((id) => ({
-  label: id === 'public-record' ? 'Governance documents' : routeTable[id].label,
+export const publicPageLinks = navigation.public.map((id) => ({
+  label: routeTable[id].label,
   href: sitePath(id),
 }));
 
 const accountLabels: Record<string, string> = { account: 'Overview', 'membership-request': 'Membership' };
-export const accountPageLinks = navigation.account.map((id) => ({
+export const accountPageLinks = (navigation.account ?? []).map((id) => ({
   id, label: accountLabels[id] ?? routeTable[id].label, href: sitePath(id),
 }));

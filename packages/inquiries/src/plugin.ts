@@ -1,6 +1,5 @@
 import type { Context } from 'cordis';
-import { supplierFixture } from '../../knowledge/src/fixtures.ts';
-import type { LocalConfig } from '../../runtime/src/local-config.ts';
+import type { WebsiteConfig } from '../../runtime/src/website-config.ts';
 import { pollTask } from '../../runtime/src/poll-task.ts';
 import { deliverNextInquiry, mailpitDelivery } from './delivery.ts';
 import type { InquiryInput } from './fields.ts';
@@ -8,12 +7,13 @@ import { submitInquiry } from './records.ts';
 
 export const inquiryPlugin = {
   inject: ['teamseedOperations', 'teamseedPool'],
-  apply(ctx: Context, config: LocalConfig) {
+  apply(ctx: Context, config: WebsiteConfig) {
     const pool = ctx.teamseedPool;
-    const send = mailpitDelivery(process.env.TEAMSEED_MAILPIT_ORIGIN ?? 'http://127.0.0.1:18084');
-    const workspaceId = supplierFixture().workspace;
+    const send = mailpitDelivery(config.mailpitOrigin);
+    // Keep the existing intake and receipt scope when historical inquiries are imported into the site database.
+    const workspaceId = 'ws_fractal_synapse';
     ctx.effect(() => ctx.teamseedOperations.register('submitPublicInquiry', ({ body, header, browserCookie, browserOrigin }) =>
-      submitInquiry(pool, body as InquiryInput, { workspaceId, expectedOrigin: config.origin.origin, receivedOrigin: browserOrigin,
+      submitInquiry(pool, body as InquiryInput, { workspaceId, expectedOrigin: config.origin, receivedOrigin: browserOrigin,
         cookie: browserCookie, csrf: typeof header['X-CSRF-Token'] === 'string' ? header['X-CSRF-Token'] : null,
         idempotencyKey: String(header['Idempotency-Key']) })));
 

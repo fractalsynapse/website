@@ -2,14 +2,16 @@
 import PublicLayout from '../../../../../packages/ui/src/public/PublicLayout.astro';
 import PublicBookShelf from '../../../../../packages/ui/src/public/PublicBookShelf.astro';
 import PublicExport from '../../../../../packages/ui/src/public/PublicExport.astro';
+import PublicRecovery from '../../../../../packages/ui/src/public/PublicRecovery.astro';
 import { publicTypes } from '../../../../../packages/ui/src/public/public-record-labels.ts';
 import { sitePath } from '../../../../../packages/contracts/src/site.ts';
 import type { PublicBooks } from '../../../../../packages/publication/src/public-records.ts';
 import { objectives as corporateObjectives } from '../../../../../packages/publication/src/corporate.ts';
 import type { PublicKnowledgeExportManifest } from '../../../../../packages/publication/src/public-export.ts';
 import { publicShelves } from '../../../../../packages/publication/src/shelves.ts';
-import { apiEndpoint, fetchOperation } from '../../api-client.ts';
+import { apiEndpoint } from '../../api-client.ts';
 import { publicFilterChoices } from '../../public-library.ts';
+import { readTeamseedPublic } from '../../public-reader.ts';
 
 Astro.response.headers.set('Cache-Control', 'no-store');
 const query = new URLSearchParams();
@@ -22,23 +24,17 @@ const action = apiEndpoint('downloadPublicKnowledgeExport');
 const exportState = Astro.url.searchParams.get('export');
 const selectedShelves = Astro.url.searchParams.getAll('shelves');
 const exportProps = { action, root, filters: [...query], selectedShelves };
-let manifest: PublicKnowledgeExportManifest | null | undefined;
-if (exportState === 'preview') {
-  const selection = new URLSearchParams(selectedShelves.map((shelf) => ['shelves', shelf]));
-  manifest = null;
-  try {
-    const preview = await fetchOperation(Astro.request, 'previewPublicKnowledgeExport', {}, selection);
-    if (preview.ok) manifest = await preview.json();
-  } catch {
-    // Keep the selected shelves available for retry when the preview service is unavailable.
-  }
-}
-const response = exportState === 'preview' ? null : await fetchOperation(Astro.request, 'listPublicRecords', {}, query);
-if (response?.status === 404) return Astro.rewrite('/404');
-const listing: PublicBooks = response?.ok ? await response.json() : { items: [], nextCursor: null };
+const isLibrary = exportState !== 'preview';
+const selection = new URLSearchParams(selectedShelves.map((shelf) => ['shelves', shelf]));
+const manifest = isLibrary ? undefined : await readTeamseedPublic<PublicKnowledgeExportManifest>(Astro.request, 'previewPublicKnowledgeExport', selection);
+const catalog = isLibrary ? await readTeamseedPublic<PublicBooks>(Astro.request, 'listPublicRecords', query) : undefined;
+if (isLibrary && catalog === null) return Astro.rewrite('/404');
+const unavailable = isLibrary ? !catalog : !manifest;
+if (unavailable) Astro.response.status = 503;
+const listing: PublicBooks = catalog ?? { items: [], nextCursor: null };
 const objective = query.get('objectiveSlug') ?? '';
 const goal = query.get('goalSlug') ?? '';
-const [objectives, goals] = !response ? [[], []] : await Promise.all([
+const [objectives, goals] = !catalog ? [[], []] : await Promise.all([
   publicFilterChoices(Astro.request, 'objective'),
   publicFilterChoices(Astro.request, 'goal'),
 ]);
@@ -48,13 +44,13 @@ const filters = query.toString();
 const previous = filters ? `${root}?${filters}` : root;
 if (listing.nextCursor) query.set('cursor', listing.nextCursor);
 const selectedGoal = goals.find((book) => book.slug === goal);
-const strategyCount = filters && response?.ok && selectedGoal && query.get('type') === 'strategy'
+const strategyCount = filters && catalog && selectedGoal && query.get('type') === 'strategy'
   ? `${listing.items.length} ${listing.items.length === 1 ? 'strategy' : 'strategies'} for ${selectedGoal.title}${hadCursor || listing.nextCursor ? ' on this page' : ''}` : undefined;
 const purposeOrder = new Map(['purpose', ...corporateObjectives.map(({ slug }) => slug)].map((slug, rank) => [slug, rank]));
 const purposeRank = (book: PublicBooks['items'][number]) => purposeOrder.get(book.slug) ?? purposeOrder.size;
-const isLibrary = manifest === undefined;
 ---
-<PublicLayout title={isLibrary ? 'Governance documents' : 'Export knowledge'} editorial={isLibrary}
+{unavailable ? <PublicRecovery state={isLibrary ? 'library' : 'export'} />
+: <PublicLayout title={isLibrary ? 'Governance documents' : 'Export knowledge'} editorial={isLibrary}
     mainClass={isLibrary ? 'editorial-study' : undefined}>
   <section class={isLibrary ? 'public-library' : 'editorial-section public-preview'}>
     <PublicExport {...exportProps} initiallyOpen={exportState === 'choose'} {manifest}>
@@ -90,14 +86,14 @@ const isLibrary = manifest === undefined;
         || (id === 'other_documents' && book.kind === 'decision'));
       if (id === 'purpose_and_objectives') books.sort((left, right) => purposeRank(left) - purposeRank(right));
       return <PublicBookShelf {title} {books} />;
-    }) : <p role="status">{response?.ok ? 'No public documents match this search.' : 'Governance documents are unavailable right now.'}</p>}
+    }) : <p role="status">No public documents match this search.</p>}
     {(hadCursor || listing.nextCursor) && <nav class="public-pages" aria-label="Governance document pages">
       {hadCursor && <a class="editorial-action" href={previous}>First page</a>}
       {listing.nextCursor && <a class="editorial-action" href={`${root}?${query}`}>Next page</a>}
     </nav>}
     </>}
   </section>
-</PublicLayout>
+</PublicLayout>}
 
 <script>
   const objective = document.querySelector<HTMLSelectElement>('#record-objective');

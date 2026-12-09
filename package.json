@@ -1,5 +1,5 @@
 {
-  "name": "teamseed",
+  "name": "fractalsynapse-website",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,13 +13,12 @@
     "start": "node scripts/start.ts",
     "audit": "sh scripts/audit.sh",
     "test": "npm run check:contracts && npm run check:types && npm run check:source && npm run test:unit && npm run test:visual-gate",
-    "test:acceptance:http": "node --test tests/acceptance/*.test.ts",
-    "test:acceptance:browser": "playwright test",
+    "test:acceptance:browser": "playwright test public-inquiries.spec.ts --workers=1",
     "check:source": "node scripts/check-source-size.mjs",
     "check:types": "tsc -p tsconfig.json",
     "test:visual-gate": "node --test tests/visual/gate.test.mjs",
-    "test:unit": "node --test packages/*/tests/*.unit.test.ts",
-    "test:integration": "node --test packages/*/tests/*.integration.test.ts"
+    "test:unit": "node --test packages/contracts/tests/approved.unit.test.ts packages/publication/tests/teamseed-public.unit.test.ts",
+    "test:integration": "node --test packages/inquiries/tests/intake.integration.test.ts"
   },
   "dependencies": {
     "@astrojs/node": "11.1.15",
@@ -27,7 +26,6 @@
     "@fontsource-variable/geist": "5.3.0",
     "@fontsource-variable/space-grotesk": "5.3.0",
     "@hono/node-server": "2.1.11",
-    "@modelcontextprotocol/server": "2.4.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "astro": "7.4.14",

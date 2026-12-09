@@ -4,123 +4,89 @@ import { getRequestListener } from '@hono/node-server';
 import { Context } from 'cordis';
 import type { Pool } from 'pg';
 import { apiGateway, apiPrefix } from '../apps/api/src/gateway.ts';
-import { discoveryPath, mcpGateway, mcpPath } from '../apps/mcp/src/gateway.ts';
 import { webGateway } from '../apps/web/src/server.ts';
-import { localSignInGateway } from '../apps/web/src/local-sign-in.ts';
-import { accountPlugin } from '../packages/access/src/account-plugin.ts';
-import { createBrowserSessions } from '../packages/access/src/browser-sessions.ts';
-import { createLocalIdentity } from '../packages/access/src/local-identity.ts';
-import { createSandboxPrincipals, type SandboxPrincipals } from '../packages/access/src/principal.ts';
 import { loadContracts } from '../packages/contracts/src/approved.ts';
-import { knowledgePlugin } from '../packages/knowledge/src/plugin.ts';
-import { supplierFixture } from '../packages/knowledge/src/fixtures.ts';
-import { publicSitePlugin } from '../packages/publication/src/plugin.ts';
-import { progressPlugin } from '../packages/progress/src/plugin.ts';
 import { inquiryPlugin } from '../packages/inquiries/src/plugin.ts';
-import { governancePlugin } from '../packages/governance/src/plugin.ts';
-import { authorizeDraftReview } from '../packages/governance/src/draft-review.ts';
-import type { AuthorizeDraftReview } from '../packages/knowledge/src/draft-review.ts';
-import { readLocalConfig, type LocalConfig } from '../packages/runtime/src/local-config.ts';
-import { workspacePlugin } from '../packages/workspace/src/plugin.ts';
-import { membershipPlugin } from '../packages/access/src/membership/plugin.ts';
+import { websitePublicPlugin } from '../packages/publication/src/website-public-plugin.ts';
 import { createMounts, requireServices, type GatewayMounts } from '../packages/runtime/src/mounts.ts';
-import { createPool } from '../packages/runtime/src/postgres.ts';
 import { createOperations, type Operations } from '../packages/runtime/src/operations.ts';
+import { createPool } from '../packages/runtime/src/postgres.ts';
+import { readWebsiteConfig } from '../packages/runtime/src/website-config.ts';
 
 declare module 'cordis' {
   interface Context {
     teamseedMounts: GatewayMounts;
     teamseedPool: Pool;
     teamseedOperations: Operations;
-    teamseedPrincipals: SandboxPrincipals;
-    teamseedAuthorizeDraftReview: AuthorizeDraftReview;
   }
 }
 
-const localServices = {
-  async apply(ctx: Context, config: LocalConfig) {
-    const identity = createLocalIdentity(config);
-    const mounts = createMounts();
+const websiteServices = {
+  async apply(ctx: Context) {
     const pool = createPool();
-    const workspaceId = supplierFixture().workspace;
+    const mounts = createMounts();
     ctx.effect(() => () => pool.end());
-
-    async function checkDependencies() {
-      const [, result] = await Promise.all([
-        identity.checkDiscovery(),
-        pool.query('SELECT 1 FROM local_fixture_manifests WHERE workspace_id = $1', [workspaceId]),
-      ]);
-      if (!result.rows[0]) throw new Error('The local fixture manifest is missing.');
+    async function checkIntake() {
+      const { rows: [row] } = await pool.query<{ ready: boolean }>(`
+        SELECT to_regclass('public_inquiries') IS NOT NULL
+          AND to_regclass('public_inquiry_deliveries') IS NOT NULL
+          AND to_regclass('idempotent_writes') IS NOT NULL AS ready
+      `);
+      if (!row?.ready) throw new Error('The website inquiry schema is unavailable.');
     }
-
-    await checkDependencies();
-    ctx.provide('teamseedMounts', mounts);
+    await checkIntake();
     ctx.provide('teamseedPool', pool);
+    ctx.provide('teamseedMounts', mounts);
     ctx.provide('teamseedOperations', createOperations(loadContracts()));
-    ctx.provide('teamseedAuthorizeDraftReview', authorizeDraftReview);
-    ctx.provide('teamseedPrincipals', createSandboxPrincipals(config, identity, createBrowserSessions(pool), workspaceId, pool));
-    ctx.effect(() => mounts.register('/readyz', async (request) => {
-      if (new URL(request.url).pathname !== '/readyz') return new Response(null, { status: 404 });
+    ctx.effect(() => mounts.register('/readyz', async () => {
       try {
-        await checkDependencies();
+        await checkIntake();
         return Response.json({ status: 'ready' });
       } catch {
         return Response.json({ status: 'unavailable' }, { status: 503 });
       }
-    }));
+    }, { exact: true }));
   },
 };
 
-const config = readLocalConfig();
+const config = readWebsiteConfig();
 const root = new Context();
-
 try {
-  await root.use(localServices, config);
-  for (const feature of [knowledgePlugin, accountPlugin, workspacePlugin, membershipPlugin, governancePlugin, progressPlugin]) {
+  await root.use(websiteServices);
+  for (const feature of [inquiryPlugin, websitePublicPlugin]) {
     requireServices(root, feature.inject);
     await root.use(feature, config);
   }
-  requireServices(root, publicSitePlugin.inject);
-  await root.use(publicSitePlugin, config);
-  requireServices(root, inquiryPlugin.inject);
-  await root.use(inquiryPlugin, config);
-  for (const gateway of [apiGateway, mcpGateway, localSignInGateway]) {
-    requireServices(root, gateway.inject);
-    await root.use(gateway, config);
-  }
-  requireServices(root, webGateway.inject);
+  requireServices(root, apiGateway.inject);
+  await root.use(apiGateway);
   await root.use(webGateway, config);
 
   const mounts = root.teamseedMounts;
-  const render = root.teamseedWeb;
-  for (const path of ['/readyz', apiPrefix, mcpPath, discoveryPath]) {
-    if (!mounts.match(path)) throw new Error(`Required Teamseed gateway ${path} is missing.`);
+  const render = root.websiteWeb;
+  if (!mounts.match(apiPrefix) || !render) throw new Error('A required website gateway is missing.');
+  for (const id of root.teamseedOperations.contracts.operations.keys()) {
+    if (!root.teamseedOperations.has(id)) throw new Error(`The website is missing its ${id} operation.`);
   }
-  if (!render) throw new Error('Required Teamseed web gateway is missing.');
 
   const dispatch = getRequestListener((request) => {
-    return mounts.match(new URL(request.url))?.(request) ?? new Response(null, { status: 404 });
+    return mounts.match(request.url)?.(request) ?? new Response(null, { status: 404 });
   }, { overrideGlobalObjects: false });
-
-  const server = createServer((req, res) => {
-    const location = new URL(req.url ?? '/', config.origin);
-    if (mounts.match(location)) void dispatch(req, res);
-    else void render(req, res);
+  const server = createServer((request, response) => {
+    if (mounts.match(new URL(request.url ?? '/', config.origin))) void dispatch(request, response);
+    else void render(request, response);
   });
-  server.listen(config.port, config.host);
+  const port = Number(process.env.PORT ?? (new URL(config.origin).port || 4322));
+  server.listen(port, process.env.HOST ?? '127.0.0.1');
   await once(server, 'listening');
-  console.log(`Teamseed is ready at ${config.origin.origin}.`);
+  console.log(`Fractal Synapse website is ready at ${config.origin}.`);
 
   const stopped = once(server, 'close');
   const stop = () => server.close();
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
-  try {
-    await stopped;
-  } finally {
+  try { await stopped; }
+  finally {
     process.removeListener('SIGINT', stop);
     process.removeListener('SIGTERM', stop);
   }
-} finally {
-  await root.fiber.dispose();
-}
+} finally { await root.fiber.dispose(); }

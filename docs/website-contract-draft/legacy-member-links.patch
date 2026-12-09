@@ -1,0 +1,77 @@
+diff --git a/docs/mcp.yaml b/docs/mcp.yaml
+index a83c7e285848d62e33e720553a252d9de2293c20..51f8af951729850f148267f3545063d19506000a 100644
+--- a/docs/mcp.yaml
++++ b/docs/mcp.yaml
+@@ -1,6 +1,6 @@
+ # Fractal Synapse corporate website protocol boundary.
+ contract: fractal-synapse.website-mcp
+-version: 0.1.0-draft
++version: 0.2.0-draft
+ governanceRef: sitemap.yaml#/governance
+ transport:
+   product:
+@@ -10,5 +10,6 @@ bindings:
+   source: openapi.yaml
+   browserOnly: [submitPublicInquiry]
+   upstream: Hand governance agents to the cooperative's Teamseed instance under its own contract and authorization.
++  browserHandoffs: Browser redirects are defined in the sitemap. MCP clients use the configured Teamseed MCP endpoint directly.
+ tools: {}
+ resources: {}
+diff --git a/docs/openapi.yaml b/docs/openapi.yaml
+index ca20ce11a9019fe974c05e4c9d1ac18e7436d4a1..da4496bba4ea96772e7deb2c032256a879924af6 100644
+--- a/docs/openapi.yaml
++++ b/docs/openapi.yaml
+@@ -2,10 +2,11 @@
+ openapi: 3.1.1
+ info:
+   title: Fractal Synapse website API
+-  version: 0.1.0-draft
++  version: 0.2.0-draft
+   description: Public corporate content, inquiry intake, prospectus, and streamed public governance download.
+ jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+ x-governance-ref: sitemap.yaml#/governance
++x-browser-handoffs: sitemap.yaml#/browserHandoffs
+ x-teamseed-openapi: https://github.com/fractalsynapse/teamseed/blob/c30e6c759860bc5a48fae444aeb08d3510f62d31/docs/openapi.yaml
+ servers:
+   - url: /api/v1
+diff --git a/docs/sitemap.yaml b/docs/sitemap.yaml
+index 5c3a3970dcd6a78ec69662136c248ef6d1b0a628..53242f9e80892c1662e4301957800e4a7a320132 100644
+--- a/docs/sitemap.yaml
++++ b/docs/sitemap.yaml
+@@ -1,6 +1,6 @@
+ # Fractal Synapse public website routes and shared contract approval.
+ contract: fractal-synapse.website-sitemap
+-version: 0.1.0-draft
++version: 0.2.0-draft
+ sourceRevision: c30e6c759860bc5a48fae444aeb08d3510f62d31
+ governance:
+   appliesTo: [sitemap.yaml, openapi.yaml, mcp.yaml]
+@@ -38,6 +38,28 @@ teamseed:
+     Read only from the configured server-side Teamseed origin. Send the allowlisted query or path inputs without
+     the visitor's cookies or authorization. Public citation paths belong to this website. Human sign-in uses
+     the separately configured Teamseed browser origin.
++browserHandoffs:
++  legacyTeamseed:
++    authority: Recognize the page address only. Teamseed verifies the session and record access at the destination.
++    methods: [GET, HEAD]
++    status: 307
++    headers:
++      Cache-Control: private, no-store
++      Referrer-Policy: no-referrer
++    workRoutes:
++      source: Sitemap at the configured Teamseed release pin
++      coverageBaseline: https://github.com/fractalsynapse/teamseed/blob/c30e6c759860bc5a48fae444aeb08d3510f62d31/docs/sitemap.yaml
++      selectPath: '^/work(?:/|$)'
++      parameterPattern: '^[A-Za-z0-9_-]{1,128}$'
++      query: Preserve the original page query. Apply Teamseed's existing interpretation and continuation checks at the destination.
++    entryRoutes:
++      /sign-in: [provider, continue]
++      /sign-in/recovery: [continue, linked]
++    location: >-
++      Build from the configured Teamseed browser origin and the matched same path. Use an origin distinct from
++      this website. For an entry route, copy only the listed inputs. Omit the fragment in Location so the browser
++      may keep its current fragment through the first redirect. Issue no cookies and make no upstream request.
++    fallback: Unknown routes and invalid or unsupported alias requests use the approved public 404.
+ fallback:
+   notFound:
+     status: 404

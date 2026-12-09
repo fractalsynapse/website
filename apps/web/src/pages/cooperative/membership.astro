@@ -1,10 +1,11 @@
 ---
 import PublicLayout from '../../../../../packages/ui/src/public/PublicLayout.astro';
 import { sitePath } from '../../../../../packages/contracts/src/site.ts';
+import { memberPortalLink } from '../../../../../packages/runtime/src/website-config.ts';
 import { chambers, projects } from '../../../../../packages/publication/src/corporate.ts';
 import { loadPublicSite } from '../../public-library.ts';
 
-const site = await loadPublicSite(Astro.request);
+const site = loadPublicSite();
 const descriptions = new Map(site.participation.map(({ path, summary }) => [path, summary]));
 const participation: Record<string, string> = {
   employees: 'Fractal Synapse sets up your account and membership after you join as an employee.',
@@ -12,7 +13,7 @@ const participation: Record<string, string> = {
   suppliers: 'Your Platfolio account connects your supplier activity. Total income and public contributions can count toward your level.',
   investors: 'If you already have an invitation, use its link.',
 };
-const platfolioSignIn = `${sitePath('sign-in')}?provider=platfolio`;
+const platfolioSignIn = memberPortalLink('platfolio');
 ---
 <PublicLayout title="Membership" section={sitePath('cooperative')} editorial mainClass="editorial-study membership-page">
   <nav class="membership-breadcrumb" aria-label="Page navigation">

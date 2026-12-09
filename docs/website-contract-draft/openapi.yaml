@@ -1,0 +1,424 @@
+# Fractal Synapse corporate website HTTP operations.
+openapi: 3.1.1
+info:
+  title: Fractal Synapse website API
+  version: 0.1.0-draft
+  description: Public corporate content, inquiry intake, prospectus, and streamed public governance download.
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+x-governance-ref: sitemap.yaml#/governance
+x-teamseed-openapi: https://github.com/fractalsynapse/teamseed/blob/c30e6c759860bc5a48fae444aeb08d3510f62d31/docs/openapi.yaml
+servers:
+  - url: /api/v1
+    description: Same-origin website API
+tags:
+  - name: Public
+paths:
+  /public/site:
+    get:
+      operationId: getPublicSite
+      summary: Read Fractal Synapse’s public site content and participation paths
+      tags:
+        - Public
+      security: []
+      x-phase: knowledge
+      x-policy:
+        actor: public
+        scope: public
+        capability: public:read
+        effect: read
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicSite"
+        "400":
+          $ref: "#/components/responses/Invalid"
+        "404":
+          $ref: "#/components/responses/Hidden"
+        "429":
+          $ref: "#/components/responses/Throttled"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /public/inquiries:
+    post:
+      operationId: submitPublicInquiry
+      summary: Record a public contact message or investor inquiry
+      description: >-
+        Accept anonymous same-origin submissions with proof issued by the website. Commit intake and delivery
+        intent together in the website's database and return the saved receipt. Equivalent retries return that
+        receipt. A reused key with changed values conflicts. Retries of staff delivery require no repeat
+        submission. An inquiry is independent from membership or admission.
+      tags:
+        - Public
+      security: []
+      x-phase: administration
+      x-policy:
+        actor: browser_context
+        scope: public
+        capability: public:read
+        effect: create
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CsrfToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicInquiryInput"
+      responses:
+        "201":
+          description: Durable receipt
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                const: private, no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicInquiryReceipt"
+        "400":
+          $ref: "#/components/responses/Invalid"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/Validation"
+        "429":
+          $ref: "#/components/responses/Throttled"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /public/investor-prospectus:
+    get:
+      operationId: downloadInvestorProspectus
+      summary: Download the published mini prospectus PDF
+      tags:
+        - Public
+      security: []
+      x-phase: administration
+      x-policy:
+        actor: public
+        scope: public
+        capability: public:read
+        effect: read
+      responses:
+        "200":
+          description: Approved prospectus available without an account or inquiry
+          headers:
+            Content-Disposition:
+              required: true
+              schema:
+                type: string
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "404":
+          $ref: "#/components/responses/Hidden"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /public/knowledge-export:
+    get:
+      operationId: downloadPublicKnowledgeExport
+      summary: Stream current public governance books as one Markdown file
+      description: >-
+        Send the selected repeated shelves values to the pinned anonymous Teamseed operation. Omit shelves to
+        include every eligible public document shelf. Teamseed selects the cutoff and visible records for each
+        request. Relay its Markdown body as a stream and preserve Content-Type, Content-Disposition, and
+        Cache-Control. Preserve a supplied Retry-After on a throttled response. An upstream connection failure
+        before streaming returns the website's unavailable response. A stream failure after headers ends the
+        response as an interrupted download. A visitor can retry the same selection at a fresh cutoff.
+      tags:
+        - Public
+      security: []
+      x-phase: governance
+      x-policy:
+        actor: public
+        scope: public
+        capability: public:read
+        effect: read
+      parameters:
+        - $ref: "#/components/parameters/PublicExportShelves"
+      responses:
+        "200":
+          description: Complete public Markdown streamed with charset=utf-8
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                const: no-store
+            Content-Disposition:
+              required: true
+              schema:
+                type: string
+                const: attachment; filename="teamseed-public-knowledge.md"
+          content:
+            text/markdown:
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/Invalid"
+        "422":
+          $ref: "#/components/responses/Validation"
+        "429":
+          $ref: "#/components/responses/Throttled"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+components:
+  schemas:
+    PublicSite:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - summary
+        - offerings
+        - participation
+      properties:
+        name:
+          $ref: "#/components/schemas/ShortText"
+        summary:
+          $ref: "#/components/schemas/Explanation"
+        offerings:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - title
+              - summary
+              - path
+            properties:
+              title:
+                $ref: "#/components/schemas/ShortText"
+              summary:
+                $ref: "#/components/schemas/Explanation"
+              path:
+                $ref: "#/components/schemas/SitePath"
+        participation:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - title
+              - summary
+              - path
+            properties:
+              title:
+                $ref: "#/components/schemas/ShortText"
+              summary:
+                $ref: "#/components/schemas/Explanation"
+              path:
+                $ref: "#/components/schemas/SitePath"
+    ShortText:
+      type: string
+      minLength: 1
+      maxLength: 240
+    Explanation:
+      type: string
+      minLength: 1
+      maxLength: 8000
+    SitePath:
+      type: string
+      pattern: ^/(?!/)[^\\\s]*$
+      maxLength: 1024
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - invalid_request
+            - invalid_input
+            - not_authorized
+            - not_found
+            - idempotency_conflict
+            - rate_limited
+            - unavailable
+        message:
+          $ref: "#/components/schemas/ShortText"
+        details:
+          $ref: "#/components/schemas/ProblemDetails"
+    ProblemDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        fields:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - field
+              - message
+            properties:
+              field:
+                $ref: "#/components/schemas/ShortText"
+              message:
+                $ref: "#/components/schemas/ShortText"
+          maxItems: 50
+        retryAfterSeconds:
+          type: integer
+          minimum: 0
+    Id:
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: ^[A-Za-z0-9_-]+$
+    PublicInquiryInput:
+      type: object
+      additionalProperties: false
+      required:
+        - topic
+        - name
+        - email
+      properties:
+        topic:
+          type: string
+          enum:
+            - general
+            - project
+            - supplier
+            - account_access
+            - investor
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        message:
+          type: string
+          maxLength: 4000
+          pattern: \S
+      allOf:
+        - if:
+            properties:
+              topic:
+                not:
+                  const: investor
+            required:
+              - topic
+          then:
+            required:
+              - message
+    PublicInquiryReceipt:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - receivedAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        receivedAt:
+          $ref: "#/components/schemas/Timestamp"
+      description: Evidence of durable intake with no contact data or staff delivery status.
+    Timestamp:
+      type: string
+      format: date-time
+      pattern: Z$
+    PublicExportShelf:
+      type: string
+      enum:
+        - bylaws
+        - purpose_and_objectives
+        - goals
+        - strategies
+        - other_documents
+  responses:
+    Invalid:
+      description: Invalid request parameters or body
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Hidden:
+      description: Requested resource unavailable
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Throttled:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 0
+    Unavailable:
+      description: Capability unavailable or an outcome is awaiting reconciliation
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: Known scope but insufficient authority
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Conflict:
+      description: Expected version, state, or idempotency key conflicts
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Validation:
+      description: Valid request syntax with invalid domain inputs
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+        pattern: ^[A-Za-z0-9_-]+$
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: false
+      description: Required on same-origin browser writes, including anonymous continuations. Obtain a session-bound
+        token from the page. Direct API-grant requests use their bearer authorization.
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 256
+    PublicExportShelves:
+      name: shelves
+      in: query
+      style: form
+      explode: true
+      description: Repeat for each chosen shelf. Other documents include published policies, guides, and reports.
+      schema:
+        type: array
+        minItems: 1
+        maxItems: 5
+        uniqueItems: true
+        items:
+          $ref: "#/components/schemas/PublicExportShelf"

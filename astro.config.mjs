@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 import node from "@astrojs/node";
 import react from "@astrojs/react";
 
-const site = new URL(process.env.TEAMSEED_ORIGIN ?? "http://127.0.0.1:4321");
+const site = new URL(process.env.WEBSITE_ORIGIN ?? "http://127.0.0.1:4322");
 
 export default defineConfig({
   output: "server",
