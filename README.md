@@ -37,7 +37,7 @@ Open the [website](http://127.0.0.1:4322) and the [Teamseed portal](http://127.0
 
 For a retained Fractal Synapse installation, set `TEAMSEED_FRACTAL_SYNAPSE_COMPATIBILITY=1` to preserve the existing sign-in and workspace presentation. Select **Use your website** in Teamseed’s Organization settings to activate the corporate citation address. Keep fixture seeding off when using retained data. [Portal origin migration](../../teamseed/docs/split-phase-6-review.md#local-deployment-and-portal-origin)
 
-The local release pairs this website with Teamseed build `9a080d3352a6ff812d9b73518a53a8eea4642077`. The website builds with a checked-in route table from its approved Teamseed sitemap. When updating Teamseed, record the new build and regenerate the table with `node scripts/pin-teamseed-routes.mjs` followed by the exact Teamseed contract commit. The generator verifies coverage of the previously released member bookmarks. [Route pin](packages/contracts/src/teamseed-route-pin.json) · [Bookmark behavior](docs/legacy-member-links.md)
+The local release pairs this website with Teamseed build `9ee94148e4cbce32d4ca12063a0b987821a4f7b3`. The website builds with a checked-in route table from its approved Teamseed sitemap. When updating Teamseed, record the new build and regenerate the table with `node scripts/pin-teamseed-routes.mjs` followed by the exact Teamseed contract commit. The generator verifies coverage of the previously released member bookmarks. [Route pin](packages/contracts/src/teamseed-route-pin.json) · [Bookmark behavior](docs/legacy-member-links.md)
 
 ## Verify
 
