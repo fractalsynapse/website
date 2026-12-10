@@ -23,19 +23,19 @@ export async function readCatalog() {
     if (!pages.some((page) => page.id === id)) throw new Error('Sitemap route is missing from the design index: ' + id);
   }
   for (const page of pages) {
-    if (new Set(page.screens.map(({ file }) => file)).size !== page.screens.length) {
+    if (new Set(page.screens.map(({ file }: { file: string }) => file)).size !== page.screens.length) {
       throw new Error('Repeated mockup within ' + page.id);
     }
     for (const screen of page.screens) Object.assign(screen, await readReference(screen.file));
   }
-  const indexed = new Set(pages.flatMap(({ screens }) => screens.map(({ file }) => file)));
+  const indexed = new Set(pages.flatMap(({ screens }) => screens.map(({ file }: { file: string }) => file)));
   const unindexed = (await readdir('docs/mockups', { recursive: true })).filter((file) =>
     file.endsWith('.png') && !file.startsWith('archive/') && !file.startsWith('assets/') && !indexed.has('docs/mockups/' + file));
   if (unindexed.length) throw new Error('Active mockups are missing from the design index: ' + unindexed.join(', '));
   return pages;
 }
 
-export async function readReference(file) {
+export async function readReference(file: string) {
   const path = resolve(file);
   const name = relative(resolve('docs/mockups'), path);
   if (name.startsWith('..') || !name.endsWith('.png')) throw new Error('Invalid mockup path: ' + file);

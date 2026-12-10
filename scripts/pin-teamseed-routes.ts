@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import type { SiteRoute } from '../packages/contracts/src/approved.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const catalog = resolve(root, 'packages/contracts/src/teamseed-route-pin.json');
@@ -10,8 +11,9 @@ const checkout = resolve(process.env.WEBSITE_TEAMSEED_CHECKOUT ?? resolve(root, 
 const revision = process.argv[2] ?? JSON.parse(readFileSync(catalog, 'utf8')).revision;
 if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error('Specify an exact Teamseed contract revision.');
 
-function workPaths(commit) {
-  const { routes } = parse(execFileSync('git', ['show', `${commit}:docs/sitemap.yaml`], { cwd: checkout, encoding: 'utf8' }));
+function workPaths(commit: string) {
+  const { routes }: { routes: Record<string, SiteRoute> } = parse(execFileSync('git',
+    ['show', `${commit}:docs/sitemap.yaml`], { cwd: checkout, encoding: 'utf8' }));
   return Object.values(routes).map(({ path }) => path).filter(path => /^\/work(?:\/|$)/.test(path)).sort();
 }
 

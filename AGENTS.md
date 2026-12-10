@@ -2,7 +2,7 @@
 
 These instructions guide work in this project. Follow the agent environment's
 instruction precedence and applicable scoped project guidance. They do not select
-an architecture, language, framework, repository layout or delivery platform.
+an architecture, framework, repository layout or delivery platform.
 
 ## Authority and scope
 
@@ -28,6 +28,13 @@ commands, install tools, change architecture or publish.
 Use only skills relevant to the task. Installed skills are optional capabilities,
 not a checklist to execute. A missing optional tool or skill is not a reason to
 install it; use a suitable available method and disclose any genuine limitation.
+
+## Source language
+
+Write all first-party JavaScript-family source in TypeScript, including app code,
+browser scripts, build configuration, tests, tooling, and mockup renderers.
+Use Astro's TypeScript script processing in `.astro` files. Compile TypeScript
+to JavaScript where a runtime requires a JavaScript asset.
 
 ## Teamseed design references
 

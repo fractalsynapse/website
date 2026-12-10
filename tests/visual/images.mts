@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 
-const decode = (path) => sharp(path).flatten({ background: '#ffffff' }).toColourspace('srgb')
+const decode = (path: string) => sharp(path).flatten({ background: '#ffffff' }).toColourspace('srgb')
   .removeAlpha().raw().toBuffer({ resolveWithObject: true });
 
-export async function compareImages(reference, capture, difference) {
+export async function compareImages(reference: string, capture: string, difference: string) {
   const [expected, actual] = await Promise.all([decode(reference), decode(capture)]);
   const width = Math.max(expected.info.width, actual.info.width);
   const height = Math.max(expected.info.height, actual.info.height);
