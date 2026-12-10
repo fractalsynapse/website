@@ -1,25 +1,60 @@
 import { readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { relative, resolve } from 'node:path';
-import { artifacts, visualEnvironment } from './session.mjs';
+import { artifacts, visualEnvironment } from './session.mts';
 
-export async function collected(page) {
+export type CaptureEvidence = {
+  state?: string;
+  role?: string;
+  mockup?: string;
+  fixture?: string;
+  path?: string;
+  actual?: string;
+  diff?: string;
+  error?: string;
+  referenceDigest?: string;
+  viewport?: { width: number; height: number };
+  comparison?: { matches: boolean; changed?: number; captureDigest?: string };
+};
+
+type Reference = { file: string; digest: string; state?: string; viewport?: string };
+type Page = { id: string; external?: boolean; screens: Reference[] };
+type ApprovedCapture = {
+  digests: string[];
+  state: string;
+  role: string;
+  fixture: string;
+  viewport: { width: number; height: number };
+};
+export type VisualException = {
+  page: string;
+  mockup: string;
+  digest: string;
+  approval: string;
+  capture?: ApprovedCapture | null;
+};
+type PageReport = ReturnType<typeof evaluatePage> & {
+  fixture?: string;
+  checks?: { command: string[]; exitCode: number | null; signal?: string; log: string }[];
+};
+
+export async function collected(page: string): Promise<CaptureEvidence[]> {
   const folder = artifacts(`captures/${page}/`);
   const runs = await readdir(folder).catch((error) => {
-    if (error.code === 'ENOENT') return [];
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
     throw error;
   });
   return (await Promise.all(runs.sort().map(async (run) =>
     JSON.parse(await readFile(new URL(run + '/results.json', folder), 'utf8'))))).flat();
 }
 
-function matchesApprovedCapture(approved, row) {
-  const digest = row.comparison.captureDigest;
+function matchesApprovedCapture(approved: ApprovedCapture | null | undefined, row: CaptureEvidence) {
+  const digest = row.comparison?.captureDigest;
   if (!digest || !approved?.digests?.includes(digest)) return false;
   return approved.state === row.state && approved.role === row.role && approved.fixture === row.fixture
-    && approved.viewport?.width === row.viewport.width && approved.viewport?.height === row.viewport.height;
+    && approved.viewport?.width === row.viewport?.width && approved.viewport?.height === row.viewport?.height;
 }
 
-export function evaluatePage(page, rows, succeeded, exceptions, attempted = true) {
+export function evaluatePage(page: Page, rows: CaptureEvidence[], succeeded: boolean, exceptions: VisualException[], attempted = true) {
   const results = page.screens.map((screen) => {
     const evidence = rows.filter((row) => row.mockup === screen.file);
     const exception = exceptions.find((item) => item.page === page.id && item.mockup === screen.file
@@ -29,18 +64,18 @@ export function evaluatePage(page, rows, succeeded, exceptions, attempted = true
       status = 'interaction or capture failed';
     } else if (evidence.length) {
       if (evidence.some((row) => !row.actual || !row.comparison)) status = 'missing capture';
-      else if (evidence.some((row) => !row.state || !row.role || !row.fixture || !row.path || !row.viewport?.width || !row.viewport.height))
+      else if (evidence.some((row) => !row.state || !row.role || !row.fixture || !row.path || !row.viewport?.width || !row.viewport?.height))
         status = 'missing scenario metadata';
       else if (evidence.some(({ referenceDigest }) => referenceDigest !== screen.digest))
         status = 'reference changed during the run';
-      else if (evidence.every((row) => row.comparison.matches)) status = 'passed';
-      else if (succeeded && evidence.every((row) => row.comparison.matches || matchesApprovedCapture(exception?.capture, row))) {
+      else if (evidence.every((row) => row.comparison?.matches)) status = 'passed';
+      else if (succeeded && evidence.every((row) => row.comparison?.matches || matchesApprovedCapture(exception?.capture, row))) {
         status = 'approved exception';
       } else status = 'visual difference';
     } else if (succeeded && exception && !Object.hasOwn(exception, 'capture')) {
       status = 'approved exception';
     }
-    return { ...screen, status, evidence, ...(status === 'approved exception' && { approval: exception.approval }) };
+    return { ...screen, status, evidence, ...(status === 'approved exception' && { approval: exception?.approval }) };
   });
   const unknown = rows.filter((row) => row.mockup && !page.screens.some((screen) => screen.file === row.mockup));
   const external = page.external && page.screens.length === 0;
@@ -50,15 +85,15 @@ export function evaluatePage(page, rows, succeeded, exceptions, attempted = true
   return { id: page.id, closes, external, attempted, results, unknown };
 }
 
-async function replaceReport(name, data) {
+async function replaceReport(name: string, data: string) {
   const temporary = artifacts(name + '.tmp');
   await writeFile(temporary, data);
   await rename(temporary, artifacts(name));
 }
 
-export async function writeReport(pages) {
+export async function writeReport(pages: PageReport[]) {
   const { root } = visualEnvironment();
-  const href = (filename) => relative(root, resolve(filename));
+  const href = (filename: string) => relative(root, resolve(filename));
   const summary = ['# Visual acceptance', ''];
   const cells = ['| Page | Status | Passed | Approved exceptions | Open |', '| --- | --- | ---: | ---: | ---: |'];
   const details = [];
@@ -79,7 +114,7 @@ export async function writeReport(pages) {
     details.push('| State | Mockup | Result | Browser evidence |', '| --- | --- | --- | --- |');
     for (const item of page.results) {
       const evidence = item.evidence.map(({ role, viewport, fixture, state, path, actual, diff, comparison, error }) =>
-        [`${role} at ${viewport.width} × ${viewport.height}`, fixture && `${fixture} / ${state}`, path && `\`${path}\``,
+        [`${role} at ${viewport?.width} × ${viewport?.height}`, fixture && `${fixture} / ${state}`, path && `\`${path}\``,
           actual && `[capture](${href(actual)})`,
           diff && `[diff](${href(diff)})`, comparison && `${comparison.changed} changed pixels`, error && 'interaction failed']
           .filter(Boolean).join(' · ')).join('<br>');

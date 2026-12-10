@@ -45,7 +45,7 @@ FRACTAL_SYNAPSE_PRIMARY_REALM=../fractalsynapse-website/deployment/fractal-synap
 
 For a retained installation, preserve the original realm and database, omit the demo account settings, and rehearse the upgrade on a backup. Select **Use your website** in Organization settings to activate the corporate citation address. Use **Branding** to replace the seeded images and **Sign-in options** to update the heading, choices, and guidance. [Portal origin migration](../../teamseed/docs/split-phase-6-review.md#local-deployment-and-portal-origin)
 
-The local release pairs this website with Teamseed build `9ee94148e4cbce32d4ca12063a0b987821a4f7b3`. The website builds with a checked-in route table from its approved Teamseed sitemap. When updating Teamseed, record the new build and regenerate the table with `node scripts/pin-teamseed-routes.mjs` followed by the exact Teamseed contract commit. The generator verifies coverage of the previously released member bookmarks. [Route pin](packages/contracts/src/teamseed-route-pin.json) · [Bookmark behavior](docs/legacy-member-links.md)
+The local release pairs this website with Teamseed build `9ee94148e4cbce32d4ca12063a0b987821a4f7b3`. The website builds with a checked-in route table from its approved Teamseed sitemap. When updating Teamseed, record the new build and regenerate the table with `node scripts/pin-teamseed-routes.ts` followed by the exact Teamseed contract commit. The generator verifies coverage of the previously released member bookmarks. [Route pin](packages/contracts/src/teamseed-route-pin.json) · [Bookmark behavior](docs/legacy-member-links.md)
 
 ## Verify
 

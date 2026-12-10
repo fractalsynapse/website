@@ -3,9 +3,9 @@ import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { expect } from '@playwright/test';
-import { readCatalog } from './catalog.mjs';
-import { verify } from './scenarios/screen.mjs';
-import { artifacts, visualEnvironment } from './session.mjs';
+import { readCatalog } from './catalog.mts';
+import { verify } from './scenarios/screen.mts';
+import { artifacts, visualEnvironment } from './session.mts';
 
 const { project } = visualEnvironment();
 const website = new URL(process.env.WEBSITE_ORIGIN);

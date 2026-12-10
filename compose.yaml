@@ -61,7 +61,7 @@ services:
       website-mail:
         condition: service_started
     healthcheck:
-      test: [CMD, node, -e, 'fetch("http://127.0.0.1:4322/readyz").then(r=>{if(!r.ok)process.exitCode=1}).catch(()=>{process.exitCode=1})']
+      test: [CMD, node, scripts/check-readiness.ts, "http://127.0.0.1:4322"]
       interval: 2s
       timeout: 3s
       retries: 30

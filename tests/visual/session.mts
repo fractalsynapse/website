@@ -4,10 +4,10 @@ import { pathToFileURL } from 'node:url';
 export function visualEnvironment() {
   const { TEAMSEED_AUDIT_PROJECT: project, TEAMSEED_ACCEPTANCE_PROJECT: acceptance,
     COMPOSE_PROJECT_NAME: compose, TEAMSEED_ACCEPTANCE_ORIGIN: address } = process.env;
-  if (!/^teamseed-audit-\d+$/.test(project ?? '') || project !== acceptance || project !== compose) {
+  if (!project || !/^teamseed-audit-\d+$/.test(project) || project !== acceptance || project !== compose) {
     throw new Error('Visual scenarios require the disposable single-stack runner.');
   }
-  const origin = new URL(address);
+  const origin = new URL(address ?? '');
   if (origin.protocol !== 'http:' || origin.hostname !== '127.0.0.1') {
     throw new Error('Visual scenarios require the loopback audit origin.');
   }
@@ -17,7 +17,7 @@ export function visualEnvironment() {
   return { project, origin: origin.href, root };
 }
 
-export function artifacts(name) {
+export function artifacts(name: string) {
   const { root } = visualEnvironment();
   return new URL(name, pathToFileURL(root + '/'));
 }

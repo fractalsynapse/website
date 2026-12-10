@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import sharp from 'sharp';
-import { compareImages } from './images.mjs';
-import { readCatalog } from './catalog.mjs';
+import { compareImages } from './images.mts';
+import { readCatalog } from './catalog.mts';
 import { loadContracts } from '../../packages/contracts/src/approved.ts';
-import { evaluatePage } from './report.mjs';
+import { evaluatePage, type CaptureEvidence, type VisualException } from './report.mts';
 
 const mockup = 'docs/mockups/example.png';
 const page = { id: 'example', path: '/example', screens: [{ file: mockup, digest: 'approved-reference' }] };
@@ -48,7 +48,7 @@ test('a rendering exception requires the exact fresh capture and its approved br
     capture: { digests: ['approved-pixels', 'approved-alternate'], role: compared.role, fixture: compared.fixture,
       state: compared.state, viewport: compared.viewport } };
   const captured = { ...compared, comparison: { matches: false, changed: 2, captureDigest: 'approved-pixels' } };
-  const review = (rows, entry = exception, succeeded = true) => evaluatePage(page, rows, succeeded, [entry]);
+  const review = (rows: CaptureEvidence[], entry: VisualException = exception, succeeded = true) => evaluatePage(page, rows, succeeded, [entry]);
   assert.equal(review([compared]).results[0].status, 'passed');
   assert.equal(review([captured]).results[0].status, 'approved exception');
   assert.equal(review([captured]).closes, true);
@@ -68,15 +68,15 @@ test('a rendering exception requires the exact fresh capture and its approved br
 
 test('the comparator catches a single changed pixel and a full-page crop', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'teamseed-visual-'));
-  const file = (name) => join(folder, name + '.png');
+  const file = (name: string) => join(folder, name + '.png');
   try {
-    const image = (pixels, width, name) => sharp(Buffer.from(pixels), { raw: { width, height: 1, channels: 3 } }).png().toFile(file(name));
+    const image = (pixels: number[], width: number, name: string) => sharp(Buffer.from(pixels), { raw: { width, height: 1, channels: 3 } }).png().toFile(file(name));
     await image([8, 45, 32, 250, 249, 244], 2, 'reference');
     await image([8, 45, 32, 250, 249, 244], 2, 'same');
     await image([8, 45, 32, 250, 248, 244], 2, 'one-pixel');
     await image([8, 44, 32, 250, 249, 244], 2, 'other-pixel');
     await image([8, 45, 32], 1, 'short');
-    const compare = (name) => compareImages(file('reference'), file(name), file('difference'));
+    const compare = (name: string) => compareImages(file('reference'), file(name), file('difference'));
     const identical = await compare('same');
     const changed = await compare('one-pixel');
     const other = await compare('other-pixel');

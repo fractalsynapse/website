@@ -1,9 +1,9 @@
 import { chromium, devices, expect } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { signIn } from '../../acceptance/browser/sign-in.ts';
-import { readReference } from '../catalog.mjs';
-import { compareImages } from '../images.mjs';
-import { artifacts, visualEnvironment } from '../session.mjs';
+import { readReference } from '../catalog.mts';
+import { compareImages } from '../images.mts';
+import { artifacts, visualEnvironment } from '../session.mts';
 
 async function stableImage(page, fullPage, region, clip) {
   const options = { animations: 'disabled', caret: 'hide', scale: 'css' };

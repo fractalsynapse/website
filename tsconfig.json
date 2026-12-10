@@ -20,11 +20,12 @@
     "apps/web/src/server.ts",
     "apps/web/src/pages/**/*.ts",
     "packages/ui/src/public/*.tsx",
-    "scripts/start.ts",
-    "scripts/prepare-local.ts",
+    "astro.config.ts",
+    "scripts/**/*.ts",
     "packages/inquiries/tests/intake.integration.test.ts",
     "packages/publication/tests/teamseed-public.unit.test.ts",
     "tests/acceptance/browser/public-inquiries.spec.ts",
+    "tests/visual/gate.test.mts",
     "playwright.config.ts"
   ]
 }
