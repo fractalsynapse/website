@@ -1,5 +1,5 @@
 {
-  "revision": "41df3ba38bfd995b1bf66d6c088cda54e7c5fc32",
+  "revision": "6151a7c025a5562d3b241d7ecd001714bccd0455",
   "paths": [
     "/work",
     "/work/account",
@@ -15,6 +15,8 @@
     "/work/admin/chambers/{chamberId}",
     "/work/admin/identity",
     "/work/admin/identity/recoveries/{recoveryId}",
+    "/work/admin/knowledge-exports",
+    "/work/admin/membership-subjects/{holderKind}/{holderId}",
     "/work/admin/memberships",
     "/work/admin/memberships/{membershipId}",
     "/work/admin/organization",
@@ -33,6 +35,7 @@
     "/work/governance/proposals/{proposalId}",
     "/work/governance/proposals/{proposalId}/review",
     "/work/knowledge",
+    "/work/knowledge/exports",
     "/work/knowledge/new",
     "/work/knowledge/{documentId}",
     "/work/knowledge/{documentId}/progress",
@@ -41,6 +44,9 @@
     "/work/progress",
     "/work/progress/measures",
     "/work/progress/measures/{measureId}",
+    "/work/progress/projects",
+    "/work/progress/projects/new",
+    "/work/progress/projects/{projectId}",
     "/work/search",
     "/work/teams/{teamId}"
   ]

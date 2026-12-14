@@ -1,0 +1,657 @@
+diff --git a/docs/sitemap.yaml b/docs/sitemap.yaml
+index e764813..37ce6e0 100644
+--- a/docs/sitemap.yaml
++++ b/docs/sitemap.yaml
+@@ -28,7 +28,13 @@ navigation:
+     label: Sign in
+     destination: Configured Teamseed browser origin and /sign-in
+ teamseed:
++  xmlExportContract: {source: Teamseed XML candidate release, baseline: f54d42a426d7ba89e44ea88eb74318bc260207ab, schemaSha256: "b580bd5024b40ec96f4bcb9554e97a9a8e0c67fb70a25e038b833beb93640471", pin: Replace the upstream release pin with the approved executable Teamseed revision before website release.}
+   consumedOperations:
++    - previewPublicKnowledgeXml
++    - downloadPublicKnowledgeXml
++    - listPublicKnowledgeXmlTemplates
++    - downloadPublicKnowledgeXmlTemplate
++    - downloadPublicKnowledgeXmlSnapshot
+     - listPublicRecords
+     - getPublicRecord
+     - previewPublicKnowledgeExport
+@@ -160,6 +166,11 @@ routes:
+     access: public
+     operations:
+       - downloadPublicKnowledgeExport
++      - previewPublicKnowledgeXml
++      - downloadPublicKnowledgeXml
++      - listPublicKnowledgeXmlTemplates
++      - downloadPublicKnowledgeXmlTemplate
++      - downloadPublicKnowledgeXmlSnapshot
+     roleNotes: >-
+       Show Bylaws, Purpose and objectives, Goals, Strategies, and Other governance records. Bind type=goal to
+       the Goals shelf and retain objectiveSlug and goalSlug in the URL. Use type=goal with objectiveSlug to
+@@ -167,11 +178,18 @@ routes:
+       its title and keep its parent link inside the card. Show the saved edition number on each numbered
+       book. Export knowledge selects shelves on this page, independently of the library query and page cursor.
+       Offer the five approved export shelves, including Other published documents, and exclude decision bodies.
+-      Show Teamseed's preview cutoff and included editions before download. Download rechecks visibility and
+-      uses its own cutoff. Keep the selected shelves when retrying a failed preview or download.
++      Show the current XML scope, cutoff and aggregate record totals. Copy XML link points to the stable
++      website URL for these shelves. Offer exact history downloads only while still readable. List only
++      templates explicitly published by Teamseed. Keep the selected shelves when retrying an unavailable
++      preview. Legacy Markdown is retained through its HTTP operation.
+     teamseedOperations:
+       - listPublicRecords
+       - previewPublicKnowledgeExport
++      - previewPublicKnowledgeXml
++      - downloadPublicKnowledgeXml
++      - listPublicKnowledgeXmlTemplates
++      - downloadPublicKnowledgeXmlTemplate
++      - downloadPublicKnowledgeXmlSnapshot
+   public-edition:
+     label: Published record
+     path: /record/{slug}
+diff --git a/docs/openapi.yaml b/docs/openapi.yaml
+index e86a4f8..1283849 100644
+--- a/docs/openapi.yaml
++++ b/docs/openapi.yaml
+@@ -17,6 +17,448 @@ servers:
+ tags:
+   - name: Public
+ paths:
++  /public/knowledge-xml/current/preview:
++    get:
++      operationId: previewPublicKnowledgeXml
++      summary: Preview public current-edition XML
++      description: Normalize selected shelves. Expose only currently published document editions and
++        authorized public links. Render the same metadata as the matching public stable file. Relay
++        only from the configured Teamseed origin, forwarding allowlisted inputs and the supplied
++        conditional validator. Map only generic upstream errors. Use the canonical website origin for
++        fields that identify website endpoints. Preserve the XML bytes, digest, cutoff, media type and
++        ETag. Never forward visitor credentials. A retryable pre-stream failure returns 503, and a
++        mid-stream failure terminates the stream.
++      tags:
++        - Public
++      security: []
++      x-phase: knowledge
++      x-policy:
++        actor: public
++        scope: public
++        capability: public:read
++        effect: read
++      parameters:
++        - $ref: "#/components/parameters/PublicExportShelves"
++      responses:
++        "200":
++          description: Result
++          content:
++            application/json:
++              schema:
++                $ref: "#/components/schemas/KnowledgeXmlSeries"
++        "400":
++          $ref: "#/components/responses/Invalid"
++        "404":
++          $ref: "#/components/responses/Hidden"
++        "422":
++          description: Invalid scope, template, XML format or graph.
++          content:
++            application/json:
++              schema:
++                $ref: "#/components/schemas/Problem"
++        "429":
++          $ref: "#/components/responses/Throttled"
++        "503":
++          $ref: "#/components/responses/Unavailable"
++  /public/knowledge-xml/current/file:
++    get:
++      operationId: downloadPublicKnowledgeXml
++      summary: Fetch public current-edition XML
++      description: Resolve authorization before any representation selection, existence disclosure or
++        conditional response. A matching ETag can return 304 only for the authorized result. Resolve
++        the selected shelf scope against live public visibility. Remove withdrawn editions and their
++        edges. Relay only from the configured Teamseed origin, forwarding allowlisted inputs and the
++        supplied conditional validator. Map only generic upstream errors. Use the canonical website
++        origin for fields that identify website endpoints. Preserve the XML bytes, digest, cutoff,
++        media type and ETag. Never forward visitor credentials. A retryable pre-stream failure returns
++        503, and a mid-stream failure terminates the stream.
++      tags:
++        - Public
++      security: []
++      x-phase: knowledge
++      x-policy:
++        actor: public
++        scope: public
++        capability: public:read
++        effect: read
++      parameters:
++        - $ref: "#/components/parameters/PublicExportShelves"
++        - name: attachment
++          in: query
++          required: false
++          schema:
++            type: boolean
++            default: false
++        - name: If-None-Match
++          in: header
++          required: false
++          schema:
++            type: string
++            minLength: 1
++      responses:
++        "200":
++          description: Exact UTF-8 XML bytes. Treat the body as data. Content-Disposition is inline unless
++            attachment=true.
++          headers:
++            Cache-Control:
++              required: true
++              schema:
++                type: string
++                const: no-store
++            ETag:
++              required: true
++              schema:
++                type: string
++                minLength: 1
++            Teamseed-Snapshot-Id:
++              required: true
++              schema:
++                $ref: "#/components/schemas/Id"
++            Teamseed-As-Of:
++              required: true
++              schema:
++                type: string
++                format: date-time
++            Teamseed-SHA256:
++              required: true
++              schema:
++                type: string
++                pattern: ^[a-f0-9]{64}$
++            Content-Disposition:
++              required: true
++              schema:
++                type: string
++                minLength: 1
++          content:
++            application/xml:
++              schema:
++                type: string
++                contentMediaType: application/xml
++        "304":
++          description: Validator matched the authorized current snapshot.
++          headers:
++            Cache-Control:
++              required: true
++              schema:
++                type: string
++                const: no-store
++            ETag:
++              required: true
++              schema:
++                type: string
++                minLength: 1
++            Teamseed-Snapshot-Id:
++              required: true
++              schema:
++                $ref: "#/components/schemas/Id"
++            Teamseed-As-Of:
++              required: true
++              schema:
++                type: string
++                format: date-time
++            Teamseed-SHA256:
++              required: true
++              schema:
++                type: string
++                pattern: ^[a-f0-9]{64}$
++        "400":
++          $ref: "#/components/responses/Invalid"
++        "404":
++          $ref: "#/components/responses/Hidden"
++        "422":
++          description: Invalid scope, template, XML format or graph.
++          content:
++            application/json:
++              schema:
++                $ref: "#/components/schemas/Problem"
++        "429":
++          $ref: "#/components/responses/Throttled"
++        "503":
++          $ref: "#/components/responses/Unavailable"
++  /public/knowledge-xml/templates:
++    get:
++      operationId: listPublicKnowledgeXmlTemplates
++      summary: List published cooperative templates
++      tags:
++        - Public
++      security: []
++      x-phase: knowledge
++      x-policy:
++        actor: public
++        scope: public
++        capability: public:read
++        effect: read
++      parameters:
++        - name: cursor
++          in: query
++          required: false
++          schema:
++            type: string
++            minLength: 1
++      responses:
++        "200":
++          description: Result
++          content:
++            application/json:
++              schema:
++                $ref: "#/components/schemas/KnowledgeXmlPublicTemplatePage"
++        "400":
++          $ref: "#/components/responses/Invalid"
++        "404":
++          $ref: "#/components/responses/Hidden"
++        "422":
++          description: Invalid scope, template, XML format or graph.
++          content:
++            application/json:
++              schema:
++                $ref: "#/components/schemas/Problem"
++        "429":
++          $ref: "#/components/responses/Throttled"
++        "503":
++          $ref: "#/components/responses/Unavailable"
++      description: " Relay only from the configured Teamseed origin, forwarding allowlisted inputs and the
++        supplied conditional validator. Map only generic upstream errors. Use the canonical website
++        origin for fields that identify website endpoints. Preserve the XML bytes, digest, cutoff,
++        media type and ETag. Never forward visitor credentials. A retryable pre-stream failure returns
++        503, and a mid-stream failure terminates the stream."
++  /public/knowledge-xml/templates/{templateId}/file:
++    get:
++      operationId: downloadPublicKnowledgeXmlTemplate
++      summary: Stream the latest approved template release
++      description: Resolve authorization before any representation selection, existence disclosure or
++        conditional response. A matching ETag can return 304 only for the authorized result. Resolve
++        only the current explicitly published release for the template. Relay only from the configured
++        Teamseed origin, forwarding allowlisted inputs and the supplied conditional validator. Map
++        only generic upstream errors. Use the canonical website origin for fields that identify
++        website endpoints. Preserve the XML bytes, digest, cutoff, media type and ETag. Never forward
++        visitor credentials. A retryable pre-stream failure returns 503, and a mid-stream failure
++        terminates the stream.
++      tags:
++        - Public
++      security: []
++      x-phase: knowledge
++      x-policy:
++        actor: public
++        scope: public
++        capability: public:read
++        effect: read
++      parameters:
++        - name: templateId
++          in: path
++          required: true
++          schema:
++            $ref: "#/components/schemas/Id"
++        - name: attachment
++          in: query
++          required: false
++          schema:
++            type: boolean
++            default: false
++        - name: If-None-Match
++          in: header
++          required: false
++          schema:
++            type: string
++            minLength: 1
++      responses:
++        "200":
++          description: Exact UTF-8 XML bytes. Treat the body as data. Content-Disposition is inline unless
++            attachment=true.
++          headers:
++            Cache-Control:
++              required: true
++              schema:
++                type: string
++                const: no-store
++            ETag:
++              required: true
++              schema:
++                type: string
++                minLength: 1
++            Teamseed-Snapshot-Id:
++              required: true
++              schema:
++                $ref: "#/components/schemas/Id"
++            Teamseed-As-Of:
++              required: true
++              schema:
++                type: string
++                format: date-time
++            Teamseed-SHA256:
++              required: true
++              schema:
++                type: string
++                pattern: ^[a-f0-9]{64}$
++            Content-Disposition:
++              required: true
++              schema:
++                type: string
++                minLength: 1
++          content:
++            application/xml:
++              schema:
++                type: string
++                contentMediaType: application/xml
++        "304":
++          description: Validator matched the authorized current snapshot.
++          headers:
++            Cache-Control:
++              required: true
++              schema:
++                type: string
++                const: no-store
++            ETag:
++              required: true
++              schema:
++                type: string
++                minLength: 1
++            Teamseed-Snapshot-Id:
++              required: true
++              schema:
++                $ref: "#/components/schemas/Id"
++            Teamseed-As-Of:
++              required: true
++              schema:
++                type: string
++                format: date-time
++            Teamseed-SHA256:
++              required: true
++              schema:
++                type: string
++                pattern: ^[a-f0-9]{64}$
++        "400":
++          $ref: "#/components/responses/Invalid"
++        "404":
++          $ref: "#/components/responses/Hidden"
++        "422":
++          description: Invalid scope, template, XML format or graph.
++          content:
++            application/json:
++              schema:
++                $ref: "#/components/schemas/Problem"
++        "429":
++          $ref: "#/components/responses/Throttled"
++        "503":
++          $ref: "#/components/responses/Unavailable"
++  /public/knowledge-xml/snapshots/{snapshotId}/file:
++    get:
++      operationId: downloadPublicKnowledgeXmlSnapshot
++      summary: Stream a retained public XML snapshot when still readable
++      description: Resolve authorization before any representation selection, existence disclosure or
++        conditional response. A matching ETag can return 304 only for the authorized result. Recheck
++        all projections and publication records. Return 404 if a withdrawal would make any included
++        content unavailable. Relay only from the configured Teamseed origin, forwarding allowlisted
++        inputs and the supplied conditional validator. Map only generic upstream errors. Use the
++        canonical website origin for fields that identify website endpoints. Preserve the XML bytes,
++        digest, cutoff, media type and ETag. Never forward visitor credentials. A retryable pre-stream
++        failure returns 503, and a mid-stream failure terminates the stream.
++      tags:
++        - Public
++      security: []
++      x-phase: knowledge
++      x-policy:
++        actor: public
++        scope: public
++        capability: public:read
++        effect: read
++      parameters:
++        - name: snapshotId
++          in: path
++          required: true
++          schema:
++            $ref: "#/components/schemas/Id"
++        - name: attachment
++          in: query
++          required: false
++          schema:
++            type: boolean
++            default: false
++        - name: If-None-Match
++          in: header
++          required: false
++          schema:
++            type: string
++            minLength: 1
++      responses:
++        "200":
++          description: Exact UTF-8 XML bytes. Treat the body as data. Content-Disposition is inline unless
++            attachment=true.
++          headers:
++            Cache-Control:
++              required: true
++              schema:
++                type: string
++                const: no-store
++            ETag:
++              required: true
++              schema:
++                type: string
++                minLength: 1
++            Teamseed-Snapshot-Id:
++              required: true
++              schema:
++                $ref: "#/components/schemas/Id"
++            Teamseed-As-Of:
++              required: true
++              schema:
++                type: string
++                format: date-time
++            Teamseed-SHA256:
++              required: true
++              schema:
++                type: string
++                pattern: ^[a-f0-9]{64}$
++            Content-Disposition:
++              required: true
++              schema:
++                type: string
++                minLength: 1
++          content:
++            application/xml:
++              schema:
++                type: string
++                contentMediaType: application/xml
++        "304":
++          description: Validator matched the authorized current snapshot.
++          headers:
++            Cache-Control:
++              required: true
++              schema:
++                type: string
++                const: no-store
++            ETag:
++              required: true
++              schema:
++                type: string
++                minLength: 1
++            Teamseed-Snapshot-Id:
++              required: true
++              schema:
++                $ref: "#/components/schemas/Id"
++            Teamseed-As-Of:
++              required: true
++              schema:
++                type: string
++                format: date-time
++            Teamseed-SHA256:
++              required: true
++              schema:
++                type: string
++                pattern: ^[a-f0-9]{64}$
++        "400":
++          $ref: "#/components/responses/Invalid"
++        "404":
++          $ref: "#/components/responses/Hidden"
++        "422":
++          description: Invalid scope, template, XML format or graph.
++          content:
++            application/json:
++              schema:
++                $ref: "#/components/schemas/Problem"
++        "429":
++          $ref: "#/components/responses/Throttled"
++        "503":
++          $ref: "#/components/responses/Unavailable"
+   /public/site:
+     get:
+       operationId: getPublicSite
+@@ -177,6 +619,152 @@ paths:
+           $ref: "#/components/responses/Unavailable"
+ components:
+   schemas:
++    KnowledgeXmlProfile:
++      type: string
++      enum:
++        - current_edition
++        - historical_knowledge
++        - template
++    KnowledgeXmlScope:
++      type: object
++      additionalProperties: false
++      required:
++        - mode
++      properties:
++        mode:
++          type: string
++          enum:
++            - all_authorized
++            - selected_documents
++            - entire_workspace
++            - template
++            - public_shelves
++        documentIds:
++          type: array
++          items:
++            $ref: "#/components/schemas/Id"
++          minItems: 1
++          uniqueItems: true
++        templateId:
++          $ref: "#/components/schemas/Id"
++        shelves:
++          type: array
++          items:
++            $ref: "#/components/schemas/PublicExportShelf"
++          uniqueItems: true
++    KnowledgeXmlSeries:
++      type: object
++      additionalProperties: false
++      required:
++        - seriesId
++        - profile
++        - scope
++        - xmlUrl
++        - audience
++        - head
++      properties:
++        seriesId:
++          $ref: "#/components/schemas/Id"
++        profile:
++          $ref: "#/components/schemas/KnowledgeXmlProfile"
++        scope:
++          $ref: "#/components/schemas/KnowledgeXmlScope"
++        xmlUrl:
++          type: string
++          format: uri
++          pattern: ^https?://
++        audience:
++          type: string
++          enum:
++            - authenticated
++            - public
++        head:
++          anyOf:
++            - $ref: "#/components/schemas/KnowledgeXmlSnapshot"
++            - type: "null"
++    KnowledgeXmlSnapshot:
++      type: object
++      additionalProperties: false
++      required:
++        - snapshotId
++        - seriesId
++        - profile
++        - formatVersion
++        - asOf
++        - sha256
++        - exactXmlUrl
++        - bytes
++        - counts
++      properties:
++        snapshotId:
++          $ref: "#/components/schemas/Id"
++        seriesId:
++          $ref: "#/components/schemas/Id"
++        profile:
++          $ref: "#/components/schemas/KnowledgeXmlProfile"
++        formatVersion:
++          const: 1
++        asOf:
++          type: string
++          format: date-time
++        sha256:
++          type: string
++          pattern: ^[a-f0-9]{64}$
++        exactXmlUrl:
++          type: string
++          format: uri
++          pattern: ^https?://
++        bytes:
++          type: integer
++          minimum: 0
++        counts:
++          type: array
++          items:
++            type: object
++            additionalProperties: false
++            required:
++              - kind
++              - count
++            properties:
++              kind:
++                type: string
++                minLength: 1
++              count:
++                type: integer
++                minimum: 0
++          description: Aggregate totals by record kind for the complete XML. Preview returns counts and
++            snapshot metadata.
++    KnowledgeXmlPublicTemplate:
++      type: object
++      additionalProperties: false
++      required:
++        - templateId
++        - title
++        - publicSeries
++      properties:
++        templateId:
++          $ref: "#/components/schemas/Id"
++        title:
++          type: string
++          minLength: 1
++        publicSeries:
++          $ref: "#/components/schemas/KnowledgeXmlSeries"
++    KnowledgeXmlPublicTemplatePage:
++      type: object
++      additionalProperties: false
++      required:
++        - items
++        - nextCursor
++      properties:
++        items:
++          type: array
++          items:
++            $ref: "#/components/schemas/KnowledgeXmlPublicTemplate"
++        nextCursor:
++          anyOf:
++            - type: string
++              minLength: 1
++            - type: "null"
+     PublicSite:
+       type: object
+       additionalProperties: false

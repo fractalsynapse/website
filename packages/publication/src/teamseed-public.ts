@@ -7,11 +7,16 @@ const bindings = {
   getPublicRecord: ['/api/v1/public/records/{slug}', ['versionId']],
   previewPublicKnowledgeExport: ['/api/v1/public/knowledge-export/preview', ['shelves']],
   downloadPublicKnowledgeExport: ['/api/v1/public/knowledge-export', ['shelves']],
+  previewPublicKnowledgeXml: ['/api/v1/public/knowledge-xml/current/preview', ['shelves']],
+  downloadPublicKnowledgeXml: ['/api/v1/public/knowledge-xml/current/file', ['shelves', 'attachment']],
+  listPublicKnowledgeXmlTemplates: ['/api/v1/public/knowledge-xml/templates', ['cursor']],
+  downloadPublicKnowledgeXmlTemplate: ['/api/v1/public/knowledge-xml/templates/{templateId}/file', ['attachment']],
+  downloadPublicKnowledgeXmlSnapshot: ['/api/v1/public/knowledge-xml/snapshots/{snapshotId}/file', ['attachment']],
 } as const;
 
 export function teamseedPublicClient(origin: string, request = fetch) {
   async function get(operation: keyof typeof bindings, options: {
-    path?: Record<string, string>; query?: URLSearchParams; signal?: AbortSignal;
+    path?: Record<string, string>; query?: URLSearchParams; signal?: AbortSignal; ifNoneMatch?: string;
   } = {}) {
     const [path, allowed] = bindings[operation];
     const url = new URL(expandPath(path, options.path ?? {}), origin);
@@ -22,7 +27,8 @@ export function teamseedPublicClient(origin: string, request = fetch) {
     const timer = setTimeout(() => deadline.abort(), 10_000);
     const signal = options.signal ? AbortSignal.any([deadline.signal, options.signal]) : deadline.signal;
     try {
-      return await request(url, { signal, redirect: 'error', credentials: 'omit' });
+      return await request(url, { signal, redirect: 'error', credentials: 'omit',
+        ...(options.ifNoneMatch && { headers: { 'If-None-Match': options.ifNoneMatch } }) });
     } finally {
       // Bound the connection and response headers without limiting the time or size of a successful stream.
       clearTimeout(timer);
