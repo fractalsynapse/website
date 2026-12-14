@@ -108,12 +108,12 @@ Filter by book relationship. Preserve shelf selections through preview and retry
 
 | State and interaction | Desktop | Mobile |
 | --- | --- | --- |
-| Open Export knowledge and select from the five published shelves. | [Desktop](knowledge-xml-mockups/website-shelves-desktop.png) | [Mobile](knowledge-xml-mockups/website-shelves-mobile.png) |
-| Preview the Bylaws shelf and verify the stable XML link and snapshot. | [Desktop](knowledge-xml-mockups/website-preview-desktop.png) | [Mobile](knowledge-xml-mockups/website-preview-mobile.png) |
+| Open Export knowledge with all five published shelves selected. | [Desktop](knowledge-xml-mockups/website-shelves-desktop.png) | [Mobile](knowledge-xml-mockups/website-shelves-mobile.png) |
+| Select only Bylaws and verify the stable XML link, exact snapshot ID, and cutoff. | [Desktop](knowledge-xml-mockups/website-preview-desktop.png) | [Mobile](knowledge-xml-mockups/website-preview-mobile.png) |
 | Copy the public XML link and verify feedback. | [Desktop](knowledge-xml-mockups/website-copied-desktop.png) | [Mobile](knowledge-xml-mockups/website-copied-mobile.png) |
-| Withdraw the earlier edition and reopen the same stable public link. | [Desktop](knowledge-xml-mockups/website-withdrawal-desktop.png) | [Mobile](knowledge-xml-mockups/website-withdrawal-mobile.png) |
+| Withdraw the only Bylaws edition, verify the stable link is unchanged, and open the empty scope. | [Desktop](knowledge-xml-mockups/website-withdrawal-desktop.png) | [Mobile](knowledge-xml-mockups/website-withdrawal-mobile.png) |
 | Browse the explicitly published cooperative template. | [Desktop](knowledge-xml-mockups/website-templates-desktop.png) | [Mobile](knowledge-xml-mockups/website-templates-mobile.png) |
-| Open the published Revision 2 preview and copy the public link. | [Desktop](knowledge-xml-mockups/website-template-desktop.png) | [Mobile](knowledge-xml-mockups/website-template-mobile.png) |
+| Open the published preview, verify the exact snapshot ID and cutoff, and copy the stable public link. | [Desktop](knowledge-xml-mockups/website-template-desktop.png) | [Mobile](knowledge-xml-mockups/website-template-mobile.png) |
 | Open a withdrawn template address and verify the public unavailable state. | [Desktop](knowledge-xml-mockups/website-template-withdrawn-desktop.png) | [Mobile](knowledge-xml-mockups/website-template-withdrawn-mobile.png) |
 | Interrupt the upstream before the preview response and retry with the retained Bylaws selection. | [Desktop](knowledge-xml-mockups/website-unavailable-desktop.png) | [Mobile](knowledge-xml-mockups/website-unavailable-mobile.png) |
 

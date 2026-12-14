@@ -1,10 +1,16 @@
 ---
 import PublicLayout from '../../../../../packages/ui/src/public/PublicLayout.astro';
+import PublicXmlFrame from '../../../../../packages/ui/src/knowledge-xml/PublicXmlFrame.astro';
+import PublicXmlShelves from '../../../../../packages/ui/src/knowledge-xml/PublicXmlShelves.astro';
+import PublicXmlDocuments from '../../../../../packages/ui/src/knowledge-xml/PublicXmlDocuments.astro';
+import SnapshotPreview from '../../../../../packages/ui/src/knowledge-xml/SnapshotPreview.astro';
+import CorporateWordmark from '../../../../../packages/ui/src/public/CorporateWordmark.astro';
+import { memberPortalLink } from '../../../../../packages/runtime/src/website-config.ts';
 import PublicTemplates from '../../../../../packages/ui/src/knowledge-xml/PublicTemplates.astro';
 import PublicBookShelf from '../../../../../packages/ui/src/public/PublicBookShelf.astro';
 import PublicExport from '../../../../../packages/ui/src/public/PublicExport.astro';
 import PublicRecovery from '../../../../../packages/ui/src/public/PublicRecovery.astro';
-import { publicTypes } from '../../../../../packages/ui/src/public/public-record-labels.ts';
+import { publicEditionLabel, publicTypeLabel, publicTypes } from '../../../../../packages/ui/src/public/public-record-labels.ts';
 import { sitePath } from '../../../../../packages/contracts/src/site.ts';
 import { localizePublicXml, type PublicXmlSeries, type PublicXmlTemplates } from '../../../../../packages/publication/src/public-xml.ts';
 import { readWebsiteConfig } from '../../../../../packages/runtime/src/website-config.ts';
@@ -25,13 +31,16 @@ const exportState = Astro.url.searchParams.get('export');
 const selectedShelves = Astro.url.searchParams.getAll('shelves');
 const exportProps = { root, filters: [...query], selectedShelves };
 const templateMode = exportState === 'templates';
+const separateShelfChooser = exportState === 'choose' && query.size === 0;
+const xmlScreen = separateShelfChooser || exportState === 'preview' || templateMode;
+const showPublishedDocuments = separateShelfChooser || templateMode;
 const templateId = Astro.url.searchParams.get('template');
 const isLibrary = exportState !== 'preview' && !templateMode;
 const selection = new URLSearchParams(selectedShelves.map((shelf) => ['shelves', shelf]));
 const foundXml = exportState !== 'preview' ? undefined : await readTeamseedPublic<PublicXmlSeries>(Astro.request, 'previewPublicKnowledgeXml', selection);
 const xml = foundXml ? localizePublicXml(foundXml, readWebsiteConfig().origin) : isLibrary ? undefined : null;
 const catalog = isLibrary ? await readTeamseedPublic<PublicBooks>(Astro.request, 'listPublicRecords', query) : undefined;
-if (isLibrary && catalog === null) return Astro.rewrite('/404');
+if (isLibrary && !separateShelfChooser && catalog === null) return Astro.rewrite('/404');
 const templateCursor = new URLSearchParams();
 if (query.has('cursor')) templateCursor.set('cursor', query.get('cursor')!);
 async function readTemplates() {
@@ -46,7 +55,7 @@ const templateItem = templateId ? templatePage?.items.find(item => item.template
 const selectedTemplate = templateItem ? { ...templateItem, publicSeries: localizePublicXml(templateItem.publicSeries, readWebsiteConfig().origin) } : undefined;
 const unavailable = isLibrary ? !catalog : templateMode ? !templatePage : !xml;
 if (templateMode && templatePage && templateId && !selectedTemplate) Astro.response.status = 404;
-if (unavailable) Astro.response.status = 503;
+if (unavailable && !separateShelfChooser) Astro.response.status = 503;
 const listing: PublicBooks = catalog ?? { items: [], nextCursor: null };
 const objective = query.get('objectiveSlug') ?? '';
 const goal = query.get('goalSlug') ?? '';
@@ -64,18 +73,40 @@ const strategyCount = filters && catalog && selectedGoal && query.get('type') ==
   ? `${listing.items.length} ${listing.items.length === 1 ? 'strategy' : 'strategies'} for ${selectedGoal.title}${hadCursor || listing.nextCursor ? ' on this page' : ''}` : undefined;
 const purposeOrder = new Map(['purpose', ...corporateObjectives.map(({ slug }) => slug)].map((slug, rank) => [slug, rank]));
 const purposeRank = (book: PublicBooks['items'][number]) => purposeOrder.get(book.slug) ?? purposeOrder.size;
+const published = showPublishedDocuments ? await readTeamseedPublic<PublicBooks>(Astro.request, 'listPublicRecords') : null;
+const documents = (published?.items ?? []).slice(0, 4).map(book => ({
+  title: book.title, href: book.publicPath,
+  label: [publicTypeLabel(book.documentType), publicEditionLabel(book.editionNumber)].filter(Boolean).join(' · '),
+}));
+const shelfLabels = publicShelves.filter(({ id }) => !selectedShelves.length || selectedShelves.includes(id));
+const scope = shelfLabels.length === publicShelves.length ? 'All published shelves'
+  : shelfLabels.length === 1 && shelfLabels[0].id === 'bylaws' ? 'Bylaws shelf' : shelfLabels.map(({ title }) => title).join(', ');
+const changeScope = new URLSearchParams(Astro.url.search);
+changeScope.set('export', 'choose');
 ---
-{unavailable && isLibrary ? <PublicRecovery state="library" />
+{xmlScreen ? <PublicXmlFrame home={sitePath('home')} library={root} signIn={memberPortalLink()}>
+  <CorporateWordmark slot="brand" />
+  {templateMode ? templatePage ? <PublicTemplates {root} templates={templatePage.items} selected={selectedTemplate}
+    nextCursor={templatePage.nextCursor} missing={Boolean(templateId && !selectedTemplate)}>
+      <PublicXmlDocuments items={documents} />
+    </PublicTemplates>
+    : <div class="xml-preview"><div class="public-xml-notice" role="status">
+      <strong>The public template catalog is unavailable.</strong>
+      <p><a href={Astro.url.pathname + Astro.url.search}>Try again</a></p>
+    </div></div>
+  : xml?.head ? <SnapshotPreview snapshot={xml.head} xmlUrl={xml.xmlUrl} {scope}
+      access="Public · No sign-in required." changePath={root + '?' + changeScope} publicCurrent />
+  : <PublicXmlShelves {...exportProps} unavailable={exportState === 'preview'}>
+      {catalog && <PublicXmlDocuments items={documents} />}
+    </PublicXmlShelves>}
+</PublicXmlFrame> : unavailable && isLibrary ? <PublicRecovery state="library" />
 : <PublicLayout title={isLibrary ? 'Governance documents' : 'Export knowledge'} editorial={isLibrary}
     mainClass={isLibrary ? 'editorial-study' : undefined}>
   <section class={isLibrary ? 'public-library' : 'editorial-section public-preview'}>
-    {templateMode ? templatePage ? <PublicTemplates {root} templates={templatePage.items} selected={selectedTemplate}
-      nextCursor={templatePage.nextCursor} missing={Boolean(templateId && !selectedTemplate)} />
-      : <p role="status">The public template catalog is unavailable. <a href={Astro.url.pathname + Astro.url.search}>Try again</a></p>
-    : <PublicExport {...exportProps} initiallyOpen={exportState === 'choose'} {xml}>
+    <PublicExport {...exportProps} initiallyOpen={exportState === 'choose'} >
       <h1>Governance documents</h1>
       <p>Read our bylaws and follow our public benefit objectives through goals, strategies, and measures.</p>
-    </PublicExport>}
+    </PublicExport>
     {isLibrary && <>
     <p><a href={root + '?export=templates'}>Cooperative templates</a></p>
     <form class="public-search" action={root} role="search" aria-label="Governance library">

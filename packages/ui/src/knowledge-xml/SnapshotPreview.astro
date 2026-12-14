@@ -5,13 +5,15 @@ type Snapshot = { snapshotId: string; asOf: string; sha256: string; exactXmlUrl:
 interface Props {
   snapshot: Snapshot;
   scope: string;
+  publicCurrent?: boolean;
   access: string;
   xmlUrl?: string;
   changePath?: string;
+  templateTotals?: boolean;
   historyPath?: string;
   returnPath?: string;
 }
-const { snapshot, scope, access, xmlUrl, changePath, historyPath, returnPath } = Astro.props;
+const { snapshot, scope, publicCurrent, access, xmlUrl, changePath, historyPath, returnPath, templateTotals } = Astro.props;
 const download = new URL(snapshot.exactXmlUrl);
 download.searchParams.set('attachment', 'true');
 const date = new Date(snapshot.asOf);
@@ -20,7 +22,8 @@ const timeLabel = new Intl.DateTimeFormat('en-US', { timeStyle: 'short', timeZon
   .replace('AM', 'a.m.').replace('PM', 'p.m.');
 const labels = { document: 'Documents', edition: 'Editions', relationship: 'Relationships', measure: 'Measures', chamber: 'Chambers',
   bylaw: 'Bylaw books', voting_rule: 'Voting rule sets', ballot: 'Ballots' };
-const totals = Object.entries(labels).flatMap(([kind, label]) => {
+const reusable = { bylaw: 'Bylaw books', chamber: 'Chambers', voting_rule: 'Voting rules' };
+const totals = Object.entries(templateTotals ? reusable : labels).flatMap(([kind, label]) => {
   const item = snapshot.counts.find(count => count.kind === kind);
   return item ? [{ label, count: item.count }] : [];
 });
