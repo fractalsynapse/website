@@ -28,7 +28,13 @@ navigation:
     label: Sign in
     destination: Configured Teamseed browser origin and /sign-in
 teamseed:
+  xmlExportContract: {source: Teamseed XML candidate release, baseline: f54d42a426d7ba89e44ea88eb74318bc260207ab, schemaSha256: "b580bd5024b40ec96f4bcb9554e97a9a8e0c67fb70a25e038b833beb93640471", pin: Replace the upstream release pin with the approved executable Teamseed revision before website release.}
   consumedOperations:
+    - previewPublicKnowledgeXml
+    - downloadPublicKnowledgeXml
+    - listPublicKnowledgeXmlTemplates
+    - downloadPublicKnowledgeXmlTemplate
+    - downloadPublicKnowledgeXmlSnapshot
     - listPublicRecords
     - getPublicRecord
     - previewPublicKnowledgeExport
@@ -160,6 +166,11 @@ routes:
     access: public
     operations:
       - downloadPublicKnowledgeExport
+      - previewPublicKnowledgeXml
+      - downloadPublicKnowledgeXml
+      - listPublicKnowledgeXmlTemplates
+      - downloadPublicKnowledgeXmlTemplate
+      - downloadPublicKnowledgeXmlSnapshot
     roleNotes: >-
       Show Bylaws, Purpose and objectives, Goals, Strategies, and Other governance records. Bind type=goal to
       the Goals shelf and retain objectiveSlug and goalSlug in the URL. Use type=goal with objectiveSlug to
@@ -167,11 +178,18 @@ routes:
       its title and keep its parent link inside the card. Show the saved edition number on each numbered
       book. Export knowledge selects shelves on this page, independently of the library query and page cursor.
       Offer the five approved export shelves, including Other published documents, and exclude decision bodies.
-      Show Teamseed's preview cutoff and included editions before download. Download rechecks visibility and
-      uses its own cutoff. Keep the selected shelves when retrying a failed preview or download.
+      Show the current XML scope, cutoff and aggregate record totals. Copy XML link points to the stable
+      website URL for these shelves. Offer exact history downloads only while still readable. List only
+      templates explicitly published by Teamseed. Keep the selected shelves when retrying an unavailable
+      preview. Legacy Markdown is retained through its HTTP operation.
     teamseedOperations:
       - listPublicRecords
       - previewPublicKnowledgeExport
+      - previewPublicKnowledgeXml
+      - downloadPublicKnowledgeXml
+      - listPublicKnowledgeXmlTemplates
+      - downloadPublicKnowledgeXmlTemplate
+      - downloadPublicKnowledgeXmlSnapshot
   public-edition:
     label: Published record
     path: /record/{slug}
