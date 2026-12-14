@@ -26,11 +26,11 @@ A hidden or withdrawn record uses the same 404 as an unknown page. A temporary f
 
 ## Export public governance knowledge
 
-From the library, select **Export knowledge**. All five document shelves are initially selected. Change the selection as needed and preview the cutoff and exact editions before downloading. The selection is independent of the library's current filters. The website streams the Markdown that Teamseed generates after rechecking visibility at the download cutoff. Decision bodies stay outside the pack.
+### Public knowledge XML
 
-If the preview fails, retry it with the same shelves or return to the shelf picker. If a download is interrupted, request it again with the same selection. Each download has its own cutoff.
+A visitor opens **Export knowledge** from Governance documents and selects public shelves. Check the scope, cutoff, and summary totals from Teamseed. **Copy XML link** copies an address on the website that an agent can fetch repeatedly. The website relays the current public bytes and snapshot metadata from Teamseed. Download from the same preview or open an explicitly published cooperative template. If a record is withdrawn, the next fetch leaves it out and an exact file that would expose the record becomes unavailable. Keep shelf choices after a temporary upstream failure and offer a retry.
 
-**Done when** the visitor downloads the complete Markdown response for the selected public shelves.
+[Approved website contract patch](knowledge-xml-contract.patch) · [Desktop and mobile references](design-index.md#knowledge-xml-acceptance)
 
 ## Contact Fractal Synapse or start an investor conversation
 

@@ -104,6 +104,19 @@ Filter by book relationship. Preserve shelf selections through preview and retry
 | Temporary library failure · filtered strategies | [Desktop](mockups/record/library-unavailable.png) | [Mobile](mockups/record/library-unavailable-mobile.png) |
 | Temporary preview failure · Goals and Strategies selected | [Desktop](mockups/record/export-unavailable.png) | [Mobile](mockups/record/export-unavailable-mobile.png) |
 
+**Public knowledge XML**
+
+| State and interaction | Desktop | Mobile |
+| --- | --- | --- |
+| Open Export knowledge and select from the five published shelves. | [Desktop](knowledge-xml-mockups/website-shelves-desktop.png) | [Mobile](knowledge-xml-mockups/website-shelves-mobile.png) |
+| Preview the Bylaws shelf and verify the stable XML link and snapshot. | [Desktop](knowledge-xml-mockups/website-preview-desktop.png) | [Mobile](knowledge-xml-mockups/website-preview-mobile.png) |
+| Copy the public XML link and verify feedback. | [Desktop](knowledge-xml-mockups/website-copied-desktop.png) | [Mobile](knowledge-xml-mockups/website-copied-mobile.png) |
+| Withdraw the earlier edition and reopen the same stable public link. | [Desktop](knowledge-xml-mockups/website-withdrawal-desktop.png) | [Mobile](knowledge-xml-mockups/website-withdrawal-mobile.png) |
+| Browse the explicitly published cooperative template. | [Desktop](knowledge-xml-mockups/website-templates-desktop.png) | [Mobile](knowledge-xml-mockups/website-templates-mobile.png) |
+| Open the published Revision 2 preview and copy the public link. | [Desktop](knowledge-xml-mockups/website-template-desktop.png) | [Mobile](knowledge-xml-mockups/website-template-mobile.png) |
+| Open a withdrawn template address and verify the public unavailable state. | [Desktop](knowledge-xml-mockups/website-template-withdrawn-desktop.png) | [Mobile](knowledge-xml-mockups/website-template-withdrawn-mobile.png) |
+| Interrupt the upstream before the preview response and retry with the retained Bylaws selection. | [Desktop](knowledge-xml-mockups/website-unavailable-desktop.png) | [Mobile](knowledge-xml-mockups/website-unavailable-mobile.png) |
+
 #### public-edition
 
 **Published record** · `/record/{slug}` · Anonymous visitor
@@ -266,3 +279,11 @@ The website forwards supported browser bookmarks using redirects. The [pinned pa
 ## Shared design assets
 
 [Palette](color-palette.png) · [Artwork catalog](mockups/README.md) · [Investor copy](mockups/cooperative/membership/investors/copy.md) · [Split release evidence](website-split-review.md#local-implementation)
+
+## Knowledge XML acceptance
+
+The approved public reader references are indexed under [Governance documents](#public-record). The XML flow uses the [workflow](workflows.md#public-knowledge-xml) and [exact contract patch](knowledge-xml-contract.patch).
+
+Use Chromium with partial raster disabled, light mode, device scale 1, English (US), and America/New_York. Desktop uses 1440 × 900. Mobile uses 390 × 844. Capture the full page after the specified interaction. Pin the fixture clock to December 13, 2026 at 10:30 a.m. ET, then advance to the shown December 14 cutoff for changed-head states. The preview shows scope, cutoff, and aggregate totals. Verify the complete record graph through the XML link. Use decoded clipboard text and exact wire bytes as interaction evidence.
+
+Use the Fractal Synapse public profile with a reachable Teamseed upstream, one current Bylaws shelf edition, and a published Template Revision 2. Unavailable uses an upstream failure before response headers.

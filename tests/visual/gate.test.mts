@@ -35,6 +35,15 @@ test('the website design index covers the public routes and fallback', async () 
   }
 });
 
+test('Public knowledge XML indexes all eight approved states in both viewports', async () => {
+  const page = (await readCatalog()).find(({ id }) => id === 'public-record')!;
+  const references = page.screens.filter(screen => screen.file.startsWith('docs/knowledge-xml-mockups/'));
+  assert.equal(references.length, 16);
+  for (const pairs of Map.groupBy(references, screen => screen.state).values()) {
+    assert.deepEqual(pairs.map(screen => screen.viewport), ['Desktop', 'Mobile']);
+  }
+});
+
 test('an approved exception requires its exact reference and successful associated checks', () => {
   const exception = { page: page.id, mockup, digest: 'approved-reference', approval: 'maintainer decision' };
   assert.equal(evaluatePage(page, [], true, [exception]).closes, true);

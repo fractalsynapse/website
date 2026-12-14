@@ -8,10 +8,14 @@ const office = 'http://127.0.0.1:4321';
 const website = 'http://127.0.0.1:4322';
 const redirect = (url: string, method = 'GET') => legacyTeamseedRedirect({ method, url }, website, office);
 
-test('the website declares four local HTTP operations and browser-only member handoffs', () => {
+test('the website declares the local HTTP operations and browser-only member handoffs', () => {
   const { routes, operations, tools, resources } = loadContracts();
   assert.equal(Object.keys(routes).length, 11);
-  assert.equal(operations.size, 4);
+  assert.equal(operations.size, 9);
+  for (const id of ['previewPublicKnowledgeXml', 'downloadPublicKnowledgeXml', 'listPublicKnowledgeXmlTemplates',
+    'downloadPublicKnowledgeXmlTemplate', 'downloadPublicKnowledgeXmlSnapshot']) {
+    assert.equal(operations.get(id)?.operation['x-policy'].actor, 'public');
+  }
   assert.deepEqual(tools, {});
   assert.deepEqual(resources, {});
   assert.equal(mcpPath, null);
