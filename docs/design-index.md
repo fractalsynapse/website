@@ -102,7 +102,6 @@ Filter by book relationship. Preserve shelf selections through preview and retry
 | Public export after withdrawal | [Desktop](mockups/record/public-export-after-withdrawal.png) | [Mobile](mockups/record/public-export-after-withdrawal-mobile.png) |
 | Public export before v4 | [Desktop](mockups/record/public-export-before-v4.png) | [Mobile](mockups/record/public-export-before-v4-mobile.png) |
 | Temporary library failure · filtered strategies | [Desktop](mockups/record/library-unavailable.png) | [Mobile](mockups/record/library-unavailable-mobile.png) |
-| Temporary preview failure · Goals and Strategies selected | [Desktop](mockups/record/export-unavailable.png) | [Mobile](mockups/record/export-unavailable-mobile.png) |
 
 **Public knowledge XML**
 

@@ -42,15 +42,15 @@ The ready-to-port browser cases and fixture order are in the [released visual pl
 
 ### Approved recovery references
 
-Pin an anonymous visitor, device scale 1, one temporary failure on the required read, and successful retry on the same address. Use 1440×900 and 390×820 viewports. Keep the browser’s current fragment when refreshing the same address. The current and exact edition routes share one public recovery design and have separate browser assertions. The six approved PNGs are in the website’s page catalog. [Design](design.md#website-recovery-after-the-split) · [Artwork source](website-contract-draft/public-recovery.html)
+Pin an anonymous visitor, device scale 1, one temporary failure on the required read, and successful retry on the same address. Use 1440×900 and 390×820 viewports for library and edition recovery. The XML preview uses 1440×900 and 390×844. Keep the browser’s current fragment when refreshing the same address. The current and exact edition routes share one public recovery design and have separate browser assertions. The six approved PNGs are in the website’s page catalog. [Design](design.md#website-recovery-after-the-split) · [Artwork source](website-contract-draft/public-recovery.html)
 
 | Page state | Fixture and interaction | Wide | Compact |
 | --- | --- | --- | --- |
 | Library unavailable | [Governance documents](design-index.md#public-record) at `/record?type=strategy&goalSlug=pilot-self-hosted-deployments`. Retry the failed listing read without losing either filter. | [Desktop](mockups/record/library-unavailable.png) | [Mobile](mockups/record/library-unavailable-mobile.png) |
 | Published record unavailable | [Current Supplier onboarding](design-index.md#public-edition) and [exact v4](design-index.md#public-version), each with `#onboarding-commitment`. Retry each address and keep its fragment. Test confirmed withdrawal separately with the public 404. | [Desktop](mockups/record/supplier-onboarding/edition-unavailable.png) | [Mobile](mockups/record/supplier-onboarding/edition-unavailable-mobile.png) |
-| Export preview unavailable | [Governance documents](design-index.md#public-record) at `/record?type=strategy&export=preview&shelves=goals&shelves=strategies`. Retry with the same shelves or reopen the chooser with both still selected. | [Desktop](mockups/record/export-unavailable.png) | [Mobile](mockups/record/export-unavailable-mobile.png) |
+| XML preview unavailable | [Governance documents](design-index.md#public-record) at `/record?export=preview&shelves=bylaws`. Keep Bylaws selected during the outage. Retry after TeamSeed recovers and verify the XML link is available. | [Desktop](knowledge-xml-mockups/website-unavailable-desktop.png) | [Mobile](knowledge-xml-mockups/website-unavailable-mobile.png) |
 
-The visual catalog loader verified the six original PNGs across eight route-and-viewport entries, including separate current and exact reader entries. All image bytes and viewport dimensions match the approved packet. Live browser and pixel comparisons follow the Phase 4 implementation.
+The recovery gate checks eight route-and-viewport entries, including separate current and exact reader entries. The original Markdown preview references remain in the [desktop](mockups/archive/record/export-unavailable.png) and [mobile](mockups/archive/record/export-unavailable-mobile.png) artwork.
 
 ## Exact replacement and approval
 
