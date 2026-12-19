@@ -1,0 +1,65 @@
+{
+  "realm": "platfolio-local",
+  "users": [
+    {
+      "username": "supplier-delegate",
+      "firstName": "Sam",
+      "lastName": "Supplier",
+      "enabled": true,
+      "email": "supplier-delegate@example.invalid",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "local-platfolio-fixture",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "customer-delegate",
+      "firstName": "Casey",
+      "lastName": "Customer",
+      "enabled": true,
+      "email": "customer-delegate@example.invalid",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "local-platfolio-fixture",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "platfolio-observer",
+      "firstName": "Taylor",
+      "lastName": "Observer",
+      "enabled": true,
+      "email": "platfolio-observer@example.invalid",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "local-platfolio-fixture",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "secondary-fixture",
+      "firstName": "Ari",
+      "lastName": "Second Account",
+      "enabled": true,
+      "email": "secondary-fixture@example.invalid",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "local-secondary-fixture",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

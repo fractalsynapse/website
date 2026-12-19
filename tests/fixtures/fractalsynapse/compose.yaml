@@ -1,0 +1,33 @@
+services:
+  app:
+    environment:
+      TEAMSEED_DEMO_WORKSPACE_ID: ws_fractal_synapse
+      TEAMSEED_DEMO_ACCOUNTS_FILE: /fixtures/demo-accounts.json
+    volumes:
+      - ${TEAMSEED_AUDIT_FIXTURES:?Select the Fractal Synapse audit fixture}/data:/fixtures:ro
+    depends_on:
+      audit-fixture:
+        condition: service_completed_successfully
+
+  audit-fixture:
+    image: ${TEAMSEED_IMAGE:-teamseed-local:development}
+    command: [node, tests/fixtures/fractalsynapse/prepare.ts]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: teamseed
+      PGUSER: teamseed
+      PGPASSWORD: ${TEAMSEED_DATABASE_PASSWORD:-local-teamseed-database}
+      TEAMSEED_DEMO_WORKSPACE_ID: ws_fractal_synapse
+      TEAMSEED_OIDC_BROKERS: >-
+        {"platfolio":{"issuer":"http://127.0.0.1:${TEAMSEED_IDENTITY_PORT:-18081}/realms/platfolio-local","clientId":"teamseed-broker","credentialRef":"platfolio_broker_secret","label":"Platfolio"}}
+    volumes:
+      - ${TEAMSEED_AUDIT_FIXTURES:?Select the Fractal Synapse audit fixture}:/app/tests/fixtures/fractalsynapse:ro
+      - ${FRACTAL_SYNAPSE_WORDMARK_FILE:?Select the Fractal Synapse wordmark}:/audit-assets/wordmark.png:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  identity:
+    volumes:
+      - ${TEAMSEED_AUDIT_FIXTURES:?Select the Fractal Synapse audit fixture}/data/teamseed-realm.json:/opt/keycloak/data/import/teamseed-realm.json:ro
+      - ${TEAMSEED_AUDIT_FIXTURES:?Select the Fractal Synapse audit fixture}/data/platfolio-local-users-0.json:/opt/keycloak/data/import/platfolio-local-users-0.json:ro

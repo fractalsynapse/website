@@ -1,8 +1,10 @@
+import type { PublishingDataAccess } from '@fractalsynapse/treeseed/publishing/data-access';
+import { recordEditionEvidence } from '../../../packages/knowledge/src/edition-evidence.ts';
 import type { PoolClient } from 'pg';
 import { readFileSync } from 'node:fs';
-import { compareTarget, type TargetComparison } from '../../packages/contracts/src/measure-target.ts';
-import type { DocumentType, EditionContent } from '../../packages/knowledge/src/books.ts';
-import { chamberLabelsAt } from '../../packages/access/src/membership/chamber-labels.ts';
+import { compareTarget, type TargetComparison } from '../../../packages/progress/src/measure-target.ts';
+import type { DocumentType, EditionContent } from '../../../packages/knowledge/src/books.ts';
+import { chamberLabelsAt } from '../../../packages/access/src/membership/chamber-labels.ts';
 
 type SourceBook = { id: string; title: string; versionId: string };
 export type SupplierFixture = {
@@ -18,10 +20,10 @@ export type SupplierFixture = {
 };
 
 export function supplierFixture(): SupplierFixture {
-  return JSON.parse(readFileSync(new URL('./fixtures/supplier-onboarding.json', import.meta.url), 'utf8'));
+  return JSON.parse(readFileSync(new URL('./data/supplier-onboarding.json', import.meta.url), 'utf8'));
 }
 
-export async function seedSupplierBooks(client: PoolClient, fixture: SupplierFixture) {
+export async function seedSupplierBooks(publishing: Pick<PublishingDataAccess, 'readProjection' | 'versions'>, client: PoolClient, fixture: SupplierFixture) {
   const { objective, goal, strategy, votingPolicy } = fixture.documents;
   const strategyVersion = strategy.governingEdition;
   async function seed(book: { id: string; title: string; teamId?: string }, version: { id: string; number: number; effectiveAt: string; parentVersionId?: string },
@@ -29,18 +31,12 @@ export async function seedSupplierBooks(client: PoolClient, fixture: SupplierFix
     const content: EditionContent = { title: book.title, measureTargets: [], ...data };
     const labels = content.votingRules && await chamberLabelsAt(client, fixture.workspace,
       content.votingRules.chambers.map(rule => rule.class), new Date(version.effectiveAt));
-    await client.query(`
-      INSERT INTO governance_books (id, workspace_id, document_type, title, team_id, visibility)
-      VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING
-    `, [book.id, fixture.workspace, type, book.title, book.teamId ?? null, book.teamId ? 'team' : 'organization']);
-    await client.query(`
-      INSERT INTO governance_editions (id, document_id, number, parent_version_id, author_id, created_at, content, chamber_labels)
-      VALUES ($1, $2, $3, $4, 'employee-author', $5, $6, $7) ON CONFLICT (id) DO NOTHING
-    `, [version.id, book.id, version.number, version.parentVersionId ?? null, version.effectiveAt, content, labels ? JSON.stringify(labels) : null]);
-    await client.query(`
-      INSERT INTO governance_adoptions (document_id, version_id, decision_id, effective_at)
-      VALUES ($1, $2, $3, $4) ON CONFLICT (version_id) DO NOTHING
-    `, [book.id, version.id, `decision_fixture_${version.id}`, version.effectiveAt]);
+    await publishing.versions.importEdition(client, {
+      documentId: book.id, workspaceId: fixture.workspace, title: book.title, kind: type, teamId: book.teamId,
+      versionId: version.id, number: version.number, parentId: version.parentVersionId,
+      authorId: 'employee-author', createdAt: version.effectiveAt, content,
+    });
+    if (labels) await recordEditionEvidence(client, version.id, { chamberLabels: labels });
   }
 
   await seed(objective, { id: objective.versionId, number: 1, effectiveAt: '2026-09-01T12:00:00Z' }, 'objective', {
@@ -79,16 +75,16 @@ export async function seedSupplierBooks(client: PoolClient, fixture: SupplierFix
       '## Record handling\n\nKeep application materials with the review record and restrict access to authorized participants.',
     ].join('\n\n'),
   });
-  await seedMeasure(client, strategy.id, {
+  await seedMeasure(publishing, client, strategy.id, {
     ...fixture.measure, title: 'Application review time', source: 'Operations reporting',
     instructions: 'Count business days from receipt of a complete supplier application to the review decision.',
   }, {
     versionId: strategyVersion.id, id: 'obs_supplier_review_duration_sample', value: '13', target: String(strategyVersion.target), comparison: 'at_most',
   });
-  await seedMeasure(client, strategy.id, { id: acknowledgementId, title: 'Application acknowledgement time', unit: 'business days', source: 'Operations reporting' }, {
+  await seedMeasure(publishing, client, strategy.id, { id: acknowledgementId, title: 'Application acknowledgement time', unit: 'business days', source: 'Operations reporting' }, {
     versionId: strategyVersion.id, id: 'obs_supplier_acknowledgement_sample', value: '1', target: '2', comparison: 'at_most',
   });
-  await seedMeasure(client, strategy.id, {
+  await seedMeasure(publishing, client, strategy.id, {
     id: feedbackId, title: 'Supplier feedback response rate', unit: '%', source: 'Operations reporting',
     instructions: 'Divide supplier feedback responses by requests for feedback in the same reporting period. Express the result as a percentage.',
   });
@@ -103,7 +99,7 @@ export async function seedSupplierBooks(client: PoolClient, fixture: SupplierFix
     links: [{ relation: 'serves_goal', target: { type: 'document', id: goal.id, versionId: goal.versionId } }],
     measureTargets: [{ measureId: deploymentMeasure, target: '80', comparison: 'at_least' }],
   });
-  await seedMeasure(client, deployment.id, { id: deploymentMeasure, title: 'Verified self-hosted deployments', unit: '%', source: 'Deployment verification' }, {
+  await seedMeasure(publishing, client, deployment.id, { id: deploymentMeasure, title: 'Verified self-hosted deployments', unit: '%', source: 'Deployment verification' }, {
     versionId: deploymentVersion, id: 'obs_self_hosted_deployments_sample', value: '82', target: '80', comparison: 'at_least',
   });
 
@@ -143,7 +139,7 @@ export async function seedSupplierBooks(client: PoolClient, fixture: SupplierFix
   }
 }
 
-async function seedMeasure(client: PoolClient, documentId: string, measure: { id: string; title: string; unit: string; source: string; instructions?: string },
+async function seedMeasure(publishing: Pick<PublishingDataAccess, 'readProjection'>, client: PoolClient, documentId: string, measure: { id: string; title: string; unit: string; source: string; instructions?: string },
   report?: { id: string; versionId: string; value: string; target: string; comparison: TargetComparison }) {
   await client.query(`INSERT INTO strategy_measures (id, document_id, title, unit, reporting_source_label, measurement_instructions)
     VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING`,
@@ -155,7 +151,7 @@ async function seedMeasure(client: PoolClient, documentId: string, measure: { id
     target_result_at_observation, reporting_source_label_at_observation)
     SELECT $1,m.id,m.document_id,e.id,$2,$3,m.unit,'2026-11-27T15:00:00Z','2026-11-27T15:00:00.000',
       '2026-11-30T15:00:00Z','sandbox-drafter','[]', $4,$5,m.reporting_source_label
-    FROM strategy_measures m JOIN governance_editions e ON e.document_id = m.document_id
+    FROM strategy_measures m JOIN ${publishing.readProjection('edition')} e ON e.document_id = m.document_id
     WHERE m.id = $6 AND e.id = $7 AND e.content -> 'measureTargets' @> jsonb_build_array(jsonb_build_object(
       'measureId', m.id, 'target', $3::text, 'comparison', $4::text))
     ON CONFLICT (id) DO NOTHING`, [report.id, report.value, report.target, report.comparison,
