@@ -26,8 +26,10 @@ function recovery(slug, prefix, state, path, title, action) {
   return {
     state, path: address, status: 503, mockup, viewportCapture: true,
     async before(page, { width }) {
-      if (state !== 'current-unavailable' || width !== 390) return;
-      // Warm the shared edition footer on a different page before visiting the current edition.
+      const coldFooter = (state === 'library-unavailable' && width === 1440)
+        || (state === 'current-unavailable' && width === 390);
+      if (!coldFooter) return;
+      // Rasterize the shared footer on another outage page before capturing the reference viewport.
       expect((await page.goto(new URL(exact, website).href))?.status()).toBe(503);
       await page.locator('footer img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
       await page.screenshot({ animations: 'disabled', caret: 'hide', scale: 'css' });
