@@ -1,0 +1,12 @@
+[
+  {
+    "id": "team_operations",
+    "name": "Operations",
+    "description": "Supplier onboarding and day-to-day processes."
+  },
+  {
+    "id": "team_supplier_operations",
+    "name": "Supplier Operations",
+    "description": "Supplier participation and coordination."
+  }
+]

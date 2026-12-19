@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import { recordPlatfolioAccountCheck, recordPlatfolioActivity, sampleMembershipLevel } from '../../packages/access/src/membership/activity.ts';
+import { recordPlatfolioAccountCheck, recordPlatfolioActivity, sampleMembershipLevel } from '../../../packages/access/src/membership/activity.ts';
 
 const activityPeriod = '2026-01-01T05:00:00.000Z';
 const activityCutoff = '2026-12-04T14:10:00.000Z';
