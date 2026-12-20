@@ -14,6 +14,11 @@ export async function prepareFractalSynapse(publishing: Pick<PublishingDataAcces
   const workspace = await prepareInstallation(publishing, transaction, config, {
     id: fractalSynapseWorkspaceId, name: 'Fractal Synapse', demo: true,
   });
+  const groups = JSON.parse(await readFile(new URL('./data/working-groups.json', import.meta.url), 'utf8')) as
+    Parameters<PublishingDataAccess['workspaces']['saveWorkspaceGroup']>[2][];
+  for (const [position, group] of groups.entries()) {
+    await publishing.workspaces.saveWorkspaceGroup(transaction, workspace.id, group, position);
+  }
   await provisionIdentityConnections(transaction, config, workspace.id);
   await preserveFractalSynapseEditions(publishing, transaction, workspace.id);
 
